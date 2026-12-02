@@ -9,10 +9,7 @@ cloudinary.config({
 const FOLDER = process.env.CLOUDINARY_FOLDER || 'InterviewMentor-ai';
 
 /**
- * Upload a file buffer or local path to Cloudinary
- * @param {string} filePathOrBuffer - local file path or base64 data URI
- * @param {string} subfolder - e.g. 'avatars', 'reports'
- * @returns {Promise<{ url: string, publicId: string }>}
+ * Upload from local path or base64 data URI
  */
 const uploadFile = async (filePathOrBuffer, subfolder = 'misc') => {
   const result = await cloudinary.uploader.upload(filePathOrBuffer, {
@@ -23,10 +20,30 @@ const uploadFile = async (filePathOrBuffer, subfolder = 'misc') => {
 };
 
 /**
+ * Upload from a Buffer (e.g. multer memoryStorage)
+ */
+const uploadBuffer = (buffer, mimetype, subfolder = 'misc') => {
+  return new Promise((resolve, reject) => {
+    const stream = cloudinary.uploader.upload_stream(
+      {
+        folder: `${FOLDER}/${subfolder}`,
+        resource_type: 'image',
+        format: mimetype.split('/')[1] || 'jpg',
+      },
+      (error, result) => {
+        if (error) return reject(error);
+        resolve({ url: result.secure_url, publicId: result.public_id });
+      }
+    );
+    stream.end(buffer);
+  });
+};
+
+/**
  * Delete a file from Cloudinary by public ID
  */
 const deleteFile = async (publicId) => {
   return await cloudinary.uploader.destroy(publicId);
 };
 
-module.exports = { uploadFile, deleteFile };
+module.exports = { uploadFile, uploadBuffer, deleteFile };

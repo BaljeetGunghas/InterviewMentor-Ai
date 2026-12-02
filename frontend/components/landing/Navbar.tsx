@@ -26,12 +26,16 @@ export function Navbar() {
         </nav>
 
         <div className="flex items-center gap-2 shrink-0">
-          <Button variant="ghost" className="text-slate-300 hover:text-white hover:bg-slate-800/60">
-            Login
-          </Button>
-          <Button className="bg-[#7C3AED] hover:bg-[#8D4FFF] text-white cta-glow">
-            Start Practicing Free
-          </Button>
+          <Link href="/login">
+            <Button variant="ghost" className="text-slate-300 hover:text-white hover:bg-slate-800/60">
+              Login
+            </Button>
+          </Link>
+          <Link href="/signup">
+            <Button className="bg-[#7C3AED] hover:bg-[#8D4FFF] text-white cta-glow">
+              Start Practicing Free
+            </Button>
+          </Link>
         </div>
       </div>
     </header>

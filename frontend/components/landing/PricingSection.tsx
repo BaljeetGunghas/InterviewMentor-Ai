@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { CheckCircle2 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -32,9 +33,11 @@ export function PricingSection() {
             </CardContent>
           </div>
           <CardFooter>
-            <Button variant="outline" className="w-full bg-slate-800 border-slate-700 text-slate-100 hover:border-[#7C3AED] active:scale-95 transition-all">
-              Start Practicing Free
-            </Button>
+            <Link href="/signup" className="w-full">
+              <Button variant="outline" className="w-full bg-slate-800 border-slate-700 text-slate-100 hover:border-[#7C3AED] active:scale-95 transition-all">
+                Start Practicing Free
+              </Button>
+            </Link>
           </CardFooter>
         </Card>
 
@@ -61,9 +64,11 @@ export function PricingSection() {
             </CardContent>
           </div>
           <CardFooter>
-            <Button className="w-full bg-[#7C3AED] hover:bg-[#8D4FFF] active:scale-95 transition-all text-white cta-glow">
-              Upgrade to Premium
-            </Button>
+            <Link href="/signup" className="w-full">
+              <Button className="w-full bg-[#7C3AED] hover:bg-[#8D4FFF] active:scale-95 transition-all text-white cta-glow">
+                Upgrade to Premium
+              </Button>
+            </Link>
           </CardFooter>
         </Card>
       </div>

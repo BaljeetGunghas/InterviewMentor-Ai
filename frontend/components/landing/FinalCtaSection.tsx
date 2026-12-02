@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
@@ -11,10 +12,12 @@ export function FinalCtaSection() {
         <p className="text-lg text-slate-300 max-w-prose text-pretty">
           Practice smarter, improve your confidence, and prepare for your next opportunity.
         </p>
-        <Button size="lg" className="bg-[#7C3AED] hover:bg-[#8D4FFF] active:scale-95 transition-all text-white cta-glow gap-2">
-          Start Practicing Free
-          <ArrowRight className="w-4 h-4" />
-        </Button>
+        <Link href="/signup">
+          <Button size="lg" className="bg-[#7C3AED] hover:bg-[#8D4FFF] active:scale-95 transition-all text-white cta-glow gap-2">
+            Start Practicing Free
+            <ArrowRight className="w-4 h-4" />
+          </Button>
+        </Link>
       </div>
     </section>
   );

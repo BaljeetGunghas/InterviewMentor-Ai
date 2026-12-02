@@ -1,9 +1,9 @@
+import Image from "next/image";
 import { ArrowRight, AudioLines, Mic, Pause } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 
-const AVATAR_URL =
-  "https://lh3.googleusercontent.com/aida/ALJJyrCEiSwDhXWTsVUBgLN7buMNskKu4XU8Z9FQ4DuX12NezzxFtYcogmJYoiq642YN4py75BnwhM61kLZJ0lr_VIqVUWrrDkMlg5YvYJNmsNsypjyg6FOicbnRDNSW_BblcuuzGSKtpqaHKwRjT8pHxpQG6MiJUxtLtuo_voln8nxXoGjKx_C70LL3jiL19D0PYykXiMwF4PtrK4w1z6gK31_EOS3zzMyCaseDkCYAvWvCDHTFor1MxCRw90Kz52mp";
+const AVATAR_URL = "/images/Anam AI Interview Mentor Hero Banner.png";
 
 export function ProductPreviewSection() {
   return (
@@ -36,8 +36,7 @@ export function ProductPreviewSection() {
             {/* Left panel */}
             <div className="lg:col-span-7 flex flex-col gap-4">
               <div className="relative rounded-2xl overflow-hidden border border-slate-800 bg-[#131B2E]">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={AVATAR_URL} alt="AI interviewer in the interview room" className="w-full h-60 md:h-72 object-cover object-top" />
+                <Image src={AVATAR_URL} alt="AI interviewer in the interview room" width={1456} height={816} className="w-full h-64 md:h-80 object-cover object-center" />
                 <div className="absolute top-3 inset-x-3 flex flex-wrap items-center justify-between gap-2">
                   <div className="px-3 py-1.5 rounded-full bg-[#0F172A]/90 backdrop-blur-md border border-slate-700 flex items-center gap-1.5">
                     <AudioLines className="w-4 h-4 text-[#06B6D4]" />

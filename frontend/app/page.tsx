@@ -1,3 +1,4 @@
+import { AuthRedirect } from "@/components/AuthRedirect";
 import { Navbar } from "@/components/landing/Navbar";
 import { HeroSection } from "@/components/landing/HeroSection";
 import { FeaturesSection } from "@/components/landing/FeaturesSection";
@@ -13,6 +14,7 @@ import { Footer } from "@/components/landing/Footer";
 export default function LandingPage() {
   return (
     <div className="min-h-screen flex flex-col bg-[#0F172A] text-slate-50">
+      <AuthRedirect />
       <Navbar />
       <main className="flex-1">
         <HeroSection />

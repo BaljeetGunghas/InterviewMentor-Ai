@@ -2,12 +2,12 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { ArrowRight, AudioLines, BarChart3, Bolt, Captions, CheckCircle2, Clock, Mic, MicOff, Sparkles } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 
-const AVATAR_URL =
-  "https://lh3.googleusercontent.com/aida/ALJJyrCEiSwDhXWTsVUBgLN7buMNskKu4XU8Z9FQ4DuX12NezzxFtYcogmJYoiq642YN4py75BnwhM61kLZJ0lr_VIqVUWrrDkMlg5YvYJNmsNsypjyg6FOicbnRDNSW_BblcuuzGSKtpqaHKwRjT8pHxpQG6MiJUxtLtuo_voln8nxXoGjKx_C70LL3jiL19D0PYykXiMwF4PtrK4w1z6gK31_EOS3zzMyCaseDkCYAvWvCDHTFor1MxCRw90Kz52mp";
+const AVATAR_URL = "/images/Anam AI Interview Mentor Hero Banner.png";
 
 export function HeroSection() {
   const [micMuted, setMicMuted] = useState(false);
@@ -32,10 +32,12 @@ export function HeroSection() {
           </p>
 
           <div className="flex flex-wrap items-center gap-4 pt-1">
-            <Button size="lg" className="bg-[#7C3AED] hover:bg-[#8D4FFF] active:scale-95 transition-all text-white cta-glow gap-2">
-              Start Practicing Free
-              <ArrowRight className="w-4 h-4" />
-            </Button>
+            <Link href="/signup">
+              <Button size="lg" className="bg-[#7C3AED] hover:bg-[#8D4FFF] active:scale-95 transition-all text-white cta-glow gap-2">
+                Start Practicing Free
+                <ArrowRight className="w-4 h-4" />
+              </Button>
+            </Link>
             <Link href="#how-it-works"
               className="inline-flex items-center justify-center h-9 gap-1.5 px-5 rounded-lg border border-slate-700 bg-[#1E293B]/75 text-slate-100 text-sm font-medium hover:border-[#06B6D4] hover:text-[#4CD7F6] active:scale-95 transition-all">
               See How It Works
@@ -74,8 +76,7 @@ export function HeroSection() {
 
             {/* Avatar */}
             <div className="relative rounded-2xl overflow-hidden border border-slate-700/70 bg-[#131B2E]">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={AVATAR_URL} alt="AI interviewer avatar" className="w-full h-60 md:h-72 object-cover object-top" />
+              <Image src={AVATAR_URL} alt="AI interviewer avatar" width={1456} height={816} className="w-full h-64 md:h-80 object-cover object-center" priority />
               <div className="absolute top-3 left-3 px-3 py-1.5 rounded-full bg-[#0F172A]/85 backdrop-blur-md border border-slate-700 flex items-center gap-1.5">
                 <AudioLines className="w-4 h-4 text-[#06B6D4]" />
                 <span className="text-xs font-semibold text-slate-100">AI Mentor Speaking</span>

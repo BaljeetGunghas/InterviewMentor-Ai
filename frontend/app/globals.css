@@ -152,5 +152,9 @@
   }
   html {
     @apply font-sans;
+    scroll-behavior: smooth;
+  }
+  button, [role="button"], a {
+    cursor: pointer;
   }
 }

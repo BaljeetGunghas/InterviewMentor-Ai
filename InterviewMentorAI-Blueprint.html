@@ -1,0 +1,1284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>InterviewMentor AI — Project Blueprint</title>
+  <style>
+    :root {
+      --bg:        #0F172A;
+      --card:      #1E293B;
+      --card2:     #263348;
+      --border:    #334155;
+      --purple:    #7C3AED;
+      --purple-l:  #A78BFA;
+      --cyan:      #06B6D4;
+      --green:     #10B981;
+      --amber:     #F59E0B;
+      --red:       #EF4444;
+      --text:      #F8FAFC;
+      --muted:     #94A3B8;
+      --code-bg:   #0D1829;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { background: var(--bg); color: var(--text); font-family: 'Segoe UI', system-ui, sans-serif; font-size: 14px; line-height: 1.6; }
+
+    /* ── HEADER ── */
+    .hero {
+      background: linear-gradient(135deg, #0F172A 0%, #1a0533 50%, #0c1a2e 100%);
+      border-bottom: 1px solid var(--border);
+      padding: 40px 24px 32px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: radial-gradient(ellipse at 50% 0%, rgba(124,58,237,0.2) 0%, transparent 70%);
+    }
+    .hero-badge {
+      display: inline-block;
+      background: rgba(124,58,237,0.2);
+      border: 1px solid rgba(124,58,237,0.5);
+      color: var(--purple-l);
+      padding: 4px 14px; border-radius: 999px;
+      font-size: 11px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase;
+      margin-bottom: 14px; position: relative;
+    }
+    .hero h1 {
+      font-size: 42px; font-weight: 800; letter-spacing: -1px;
+      background: linear-gradient(135deg, #fff 30%, var(--purple-l) 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      position: relative;
+    }
+    .hero p.sub {
+      color: var(--muted); font-size: 16px; margin: 10px auto 0; max-width: 580px; position: relative;
+    }
+    .color-chips { display: flex; gap: 10px; justify-content: center; margin-top: 22px; flex-wrap: wrap; position: relative; }
+    .chip {
+      display: flex; align-items: center; gap: 8px;
+      background: var(--card); border: 1px solid var(--border);
+      padding: 6px 14px; border-radius: 8px; font-size: 12px;
+    }
+    .chip-dot { width: 12px; height: 12px; border-radius: 50%; flex-shrink: 0; }
+    .meta-row { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 20px; position: relative; }
+    .meta-pill {
+      background: var(--card); border: 1px solid var(--border);
+      padding: 5px 14px; border-radius: 999px; font-size: 12px; color: var(--muted);
+    }
+    .meta-pill span { color: var(--text); font-weight: 600; }
+
+    /* ── TABS ── */
+    .tab-nav {
+      display: flex; gap: 2px; overflow-x: auto;
+      background: var(--card); border-bottom: 1px solid var(--border);
+      padding: 0 16px; position: sticky; top: 0; z-index: 100;
+    }
+    .tab-nav::-webkit-scrollbar { height: 3px; }
+    .tab-nav::-webkit-scrollbar-thumb { background: var(--purple); border-radius: 2px; }
+    .tab-btn {
+      background: none; border: none; color: var(--muted);
+      padding: 14px 18px; font-size: 13px; font-weight: 500;
+      cursor: pointer; white-space: nowrap;
+      border-bottom: 2px solid transparent; transition: all 0.2s;
+    }
+    .tab-btn:hover { color: var(--text); }
+    .tab-btn.active { color: var(--purple-l); border-bottom-color: var(--purple); }
+    .tab-content { display: none; padding: 28px 24px; max-width: 1100px; margin: 0 auto; }
+    .tab-content.active { display: block; }
+
+    /* ── COMPONENTS ── */
+    .section-title {
+      font-size: 18px; font-weight: 700; margin-bottom: 16px;
+      display: flex; align-items: center; gap: 10px;
+    }
+    .section-title .icon { font-size: 20px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 12px; padding: 20px;
+    }
+    .card h3 { font-size: 14px; font-weight: 700; margin-bottom: 10px; color: var(--text); }
+    .card p, .card li { color: var(--muted); font-size: 13px; line-height: 1.7; }
+    .card ul { padding-left: 16px; }
+
+    .badge {
+      display: inline-block; padding: 2px 10px; border-radius: 999px;
+      font-size: 11px; font-weight: 600;
+    }
+    .badge-purple { background: rgba(124,58,237,0.2); color: var(--purple-l); border: 1px solid rgba(124,58,237,0.4); }
+    .badge-cyan   { background: rgba(6,182,212,0.15); color: var(--cyan); border: 1px solid rgba(6,182,212,0.4); }
+    .badge-green  { background: rgba(16,185,129,0.15); color: var(--green); border: 1px solid rgba(16,185,129,0.4); }
+    .badge-amber  { background: rgba(245,158,11,0.15); color: var(--amber); border: 1px solid rgba(245,158,11,0.4); }
+    .badge-red    { background: rgba(239,68,68,0.15); color: var(--red); border: 1px solid rgba(239,68,68,0.4); }
+    .badge-muted  { background: rgba(148,163,184,0.1); color: var(--muted); border: 1px solid var(--border); }
+
+    code, pre {
+      font-family: 'Cascadia Code', 'Fira Code', 'Consolas', monospace;
+    }
+    pre {
+      background: var(--code-bg); border: 1px solid var(--border);
+      border-radius: 10px; padding: 16px; overflow-x: auto;
+      font-size: 12.5px; line-height: 1.7; margin: 12px 0;
+    }
+    .hl-key   { color: #93C5FD; }
+    .hl-str   { color: #86EFAC; }
+    .hl-type  { color: #FCD34D; }
+    .hl-com   { color: #64748B; font-style: italic; }
+    .hl-num   { color: #F9A8D4; }
+    .hl-fn    { color: #A78BFA; }
+
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th { background: var(--card2); color: var(--muted); font-weight: 600; padding: 10px 14px; text-align: left; border-bottom: 1px solid var(--border); }
+    td { padding: 10px 14px; border-bottom: 1px solid rgba(51,65,85,0.5); vertical-align: top; }
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: rgba(255,255,255,0.02); }
+
+    .method { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 11px; font-weight: 700; min-width: 46px; text-align: center; }
+    .GET    { background: rgba(16,185,129,0.2); color: var(--green); }
+    .POST   { background: rgba(124,58,237,0.2); color: var(--purple-l); }
+    .PUT    { background: rgba(245,158,11,0.2); color: var(--amber); }
+    .DELETE { background: rgba(239,68,68,0.2); color: var(--red); }
+
+    .flow-container { display: flex; flex-direction: column; gap: 0; }
+    .flow-step {
+      display: flex; align-items: flex-start; gap: 16px; position: relative;
+    }
+    .flow-step:not(:last-child)::after {
+      content: ''; position: absolute; left: 19px; top: 44px;
+      width: 2px; height: calc(100% - 10px);
+      background: linear-gradient(to bottom, var(--purple), transparent);
+    }
+    .flow-num {
+      width: 38px; height: 38px; border-radius: 50%; flex-shrink: 0;
+      background: linear-gradient(135deg, var(--purple), #4F46E5);
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 800; font-size: 14px; box-shadow: 0 0 16px rgba(124,58,237,0.4);
+    }
+    .flow-body { padding: 6px 0 24px; }
+    .flow-body h4 { font-size: 14px; font-weight: 700; margin-bottom: 4px; }
+    .flow-body p  { color: var(--muted); font-size: 13px; }
+
+    .page-card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 12px; padding: 18px; display: flex; gap: 14px;
+    }
+    .page-icon {
+      width: 44px; height: 44px; border-radius: 10px; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 20px;
+    }
+    .page-icon.purple { background: rgba(124,58,237,0.2); }
+    .page-icon.cyan   { background: rgba(6,182,212,0.2); }
+    .page-icon.green  { background: rgba(16,185,129,0.2); }
+    .page-icon.amber  { background: rgba(245,158,11,0.2); }
+    .page-icon.red    { background: rgba(239,68,68,0.2); }
+    .page-route { color: var(--cyan); font-size: 12px; font-family: monospace; margin-bottom: 4px; }
+    .page-title { font-weight: 700; font-size: 14px; margin-bottom: 6px; }
+    .page-desc  { color: var(--muted); font-size: 12.5px; }
+
+    .req-card {
+      border-radius: 12px; padding: 20px;
+      border: 1px solid;
+    }
+    .req-free { background: rgba(16,185,129,0.05); border-color: rgba(16,185,129,0.3); }
+    .req-paid { background: rgba(245,158,11,0.05); border-color: rgba(245,158,11,0.3); }
+    .req-card h3 { font-size: 16px; font-weight: 700; margin-bottom: 14px; }
+    .req-free h3 { color: var(--green); }
+    .req-paid h3 { color: var(--amber); }
+
+    .req-row {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 10px 0; border-bottom: 1px solid rgba(255,255,255,0.05);
+    }
+    .req-row:last-child { border-bottom: none; }
+    .req-name { font-weight: 600; font-size: 13px; }
+    .req-use  { color: var(--muted); font-size: 12px; margin-top: 2px; }
+    .req-limit { font-size: 12px; font-weight: 600; }
+    .req-free .req-limit { color: var(--green); }
+    .req-paid .req-limit { color: var(--amber); }
+
+    .component-row {
+      display: flex; align-items: flex-start; gap: 12px;
+      padding: 10px 0; border-bottom: 1px solid rgba(255,255,255,0.04);
+    }
+    .component-row:last-child { border-bottom: none; }
+    .comp-file { color: var(--cyan); font-family: monospace; font-size: 12px; min-width: 220px; }
+    .comp-desc { color: var(--muted); font-size: 12.5px; }
+
+    .pipeline-step {
+      display: flex; align-items: center; gap: 10px;
+      background: var(--card2); border: 1px solid var(--border);
+      border-radius: 10px; padding: 12px 16px; margin-bottom: 6px;
+    }
+    .pipeline-arrow { color: var(--purple-l); font-size: 18px; font-weight: 700; flex-shrink: 0; }
+    .pipeline-label { font-weight: 600; font-size: 13px; min-width: 160px; }
+    .pipeline-tech  { color: var(--muted); font-size: 12px; }
+
+    hr.divider { border: none; border-top: 1px solid var(--border); margin: 24px 0; }
+
+    .stack-pill {
+      display: inline-block; background: var(--card2); border: 1px solid var(--border);
+      padding: 4px 12px; border-radius: 6px; font-size: 12px; margin: 3px;
+    }
+
+    .timeline { display: flex; gap: 0; overflow-x: auto; padding-bottom: 8px; }
+    .timeline::-webkit-scrollbar { height: 4px; }
+    .timeline::-webkit-scrollbar-thumb { background: var(--purple); }
+    .tl-step {
+      flex: 0 0 160px; text-align: center; position: relative;
+    }
+    .tl-step:not(:last-child)::after {
+      content: '→'; position: absolute; right: -10px; top: 10px;
+      color: var(--purple-l); font-size: 18px;
+    }
+    .tl-num {
+      width: 32px; height: 32px; border-radius: 50%; margin: 0 auto 8px;
+      background: linear-gradient(135deg, var(--purple), #4F46E5);
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 700; font-size: 13px;
+    }
+    .tl-label { font-size: 11px; color: var(--muted); line-height: 1.4; }
+  </style>
+</head>
+<body>
+
+<!-- ═══════════════════ HERO ═══════════════════ -->
+<div class="hero">
+  <div class="hero-badge">Project #6 — Blueprint</div>
+  <h1>InterviewMentor AI</h1>
+  <p class="sub">Practice job interviews with a lifelike AI avatar that speaks, listens, and evaluates your answers in real-time.</p>
+
+  <div class="color-chips">
+    <div class="chip"><span class="chip-dot" style="background:#0F172A;border:1px solid #334155"></span>#0F172A Background</div>
+    <div class="chip"><span class="chip-dot" style="background:#1E293B"></span>#1E293B Card</div>
+    <div class="chip"><span class="chip-dot" style="background:#7C3AED"></span>#7C3AED Primary</div>
+    <div class="chip"><span class="chip-dot" style="background:#06B6D4"></span>#06B6D4 Accent</div>
+    <div class="chip"><span class="chip-dot" style="background:#10B981"></span>#10B981 Success</div>
+    <div class="chip"><span class="chip-dot" style="background:#F59E0B"></span>#F59E0B Warning</div>
+  </div>
+
+  <div class="meta-row">
+    <div class="meta-pill">Stack: <span>Next.js 14 + Node.js + MongoDB</span></div>
+    <div class="meta-pill">AI: <span>Gemini API + Anam.ai + TTS</span></div>
+    <div class="meta-pill">Build Time: <span>5–6 Weeks</span></div>
+    <div class="meta-pill">Difficulty: <span>High ⭐⭐⭐⭐⭐</span></div>
+    <div class="meta-pill">Pages: <span>9 Pages</span></div>
+    <div class="meta-pill">API Routes: <span>18 Endpoints</span></div>
+    <div class="meta-pill">Collections: <span>5 MongoDB</span></div>
+  </div>
+</div>
+
+<!-- ═══════════════════ TABS ═══════════════════ -->
+<div class="tab-nav">
+  <button class="tab-btn active" onclick="showTab('overview')">🏠 Overview</button>
+  <button class="tab-btn" onclick="showTab('userflow')">🗺️ User Flow</button>
+  <button class="tab-btn" onclick="showTab('pages')">📄 Pages</button>
+  <button class="tab-btn" onclick="showTab('frontend')">🎨 Frontend</button>
+  <button class="tab-btn" onclick="showTab('backend')">⚙️ Backend / API</button>
+  <button class="tab-btn" onclick="showTab('database')">🗄️ Database</button>
+  <button class="tab-btn" onclick="showTab('pipeline')">🤖 AI Pipeline</button>
+  <button class="tab-btn" onclick="showTab('requirements')">📦 Requirements</button>
+</div>
+
+<!-- ═══════════════════ TAB: OVERVIEW ═══════════════════ -->
+<div id="tab-overview" class="tab-content active">
+
+  <div class="section-title"><span class="icon">📌</span> Project Overview</div>
+  <div class="grid-2" style="margin-bottom:24px">
+    <div class="card">
+      <h3>What is InterviewMentor AI?</h3>
+      <p>A web platform where users practice mock job interviews with an AI avatar. The avatar speaks interview questions using TTS + Anam lip-sync, the user answers by voice, and Google Gemini evaluates every answer giving a score and feedback.</p>
+    </div>
+    <div class="card">
+      <h3>Who is it for?</h3>
+      <ul>
+        <li>Fresh graduates preparing for first jobs</li>
+        <li>Developers switching companies</li>
+        <li>Candidates nervous about live interviews</li>
+        <li>Anyone wanting structured interview practice</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="section-title"><span class="icon">🛠️</span> Full Tech Stack</div>
+  <div class="grid-3" style="margin-bottom:24px">
+    <div class="card">
+      <h3 style="color:var(--cyan)">Frontend</h3>
+      <div>
+        <span class="stack-pill">Next.js 14</span>
+        <span class="stack-pill">TypeScript</span>
+        <span class="stack-pill">Tailwind CSS</span>
+        <span class="stack-pill">shadcn/ui</span>
+        <span class="stack-pill">Zustand</span>
+        <span class="stack-pill">React Hook Form</span>
+        <span class="stack-pill">Recharts</span>
+        <span class="stack-pill">Framer Motion</span>
+        <span class="stack-pill">Axios</span>
+      </div>
+    </div>
+    <div class="card">
+      <h3 style="color:var(--purple-l)">Backend</h3>
+      <div>
+        <span class="stack-pill">Node.js</span>
+        <span class="stack-pill">Express.js</span>
+        <span class="stack-pill">JWT + bcrypt</span>
+        <span class="stack-pill">Mongoose</span>
+        <span class="stack-pill">Socket.io</span>
+        <span class="stack-pill">Multer</span>
+        <span class="stack-pill">dotenv</span>
+        <span class="stack-pill">cors</span>
+        <span class="stack-pill">express-validator</span>
+      </div>
+    </div>
+    <div class="card">
+      <h3 style="color:var(--amber)">AI & Services</h3>
+      <div>
+        <span class="stack-pill">Google Gemini API</span>
+        <span class="stack-pill">Anam.ai SDK</span>
+        <span class="stack-pill">Web Speech API</span>
+        <span class="stack-pill">ElevenLabs TTS</span>
+        <span class="stack-pill">MongoDB Atlas</span>
+        <span class="stack-pill">Razorpay</span>
+        <span class="stack-pill">Resend Email</span>
+        <span class="stack-pill">Cloudinary</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="section-title"><span class="icon">🎯</span> Core Features</div>
+  <div class="grid-3">
+    <div class="card"><h3>🤖 AI Avatar Interview</h3><p>Anam.ai avatar lip-syncs to TTS voice, asks questions, responds — feels like a real interviewer.</p></div>
+    <div class="card"><h3>🎙️ Voice Recognition</h3><p>Web Speech API captures user's spoken answers — no typing required. Transcripts saved per question.</p></div>
+    <div class="card"><h3>📊 Real-time Scoring</h3><p>Gemini AI scores every answer 0–100, gives strengths and improvement tips instantly.</p></div>
+    <div class="card"><h3>🧠 Multiple Roles</h3><p>Frontend / Backend / System Design / HR / Full Stack interview modes with tailored question banks.</p></div>
+    <div class="card"><h3>📈 Progress Dashboard</h3><p>Charts showing score trends, strong/weak topics, session history, improvement over time.</p></div>
+    <div class="card"><h3>💳 Subscription Plans</h3><p>Free: 3 sessions/month. Premium: unlimited + PDF report + harder questions (Razorpay).</p></div>
+  </div>
+</div>
+
+<!-- ═══════════════════ TAB: USER FLOW ═══════════════════ -->
+<div id="tab-userflow" class="tab-content">
+
+  <div class="section-title"><span class="icon">🗺️</span> Complete User Flow</div>
+
+  <div class="flow-container">
+    <div class="flow-step">
+      <div class="flow-num">1</div>
+      <div class="flow-body">
+        <h4>Landing Page Visit</h4>
+        <p>User lands on <code>/</code>. Sees hero section with avatar demo video, feature highlights, pricing plans, and CTA "Start Practicing Free".</p>
+      </div>
+    </div>
+    <div class="flow-step">
+      <div class="flow-num">2</div>
+      <div class="flow-body">
+        <h4>Sign Up / Log In</h4>
+        <p>User registers with name, email, password → email verification sent via Resend → confirms → redirected to dashboard. Returning users go to <code>/login</code>.</p>
+      </div>
+    </div>
+    <div class="flow-step">
+      <div class="flow-num">3</div>
+      <div class="flow-body">
+        <h4>Dashboard</h4>
+        <p>User sees their session history, overall average score, weekly progress chart, and free sessions remaining. Clicks <strong>"New Interview"</strong> button.</p>
+      </div>
+    </div>
+    <div class="flow-step">
+      <div class="flow-num">4</div>
+      <div class="flow-body">
+        <h4>Interview Setup</h4>
+        <p>User selects: <strong>Role</strong> (Frontend / Backend / HR / System Design), <strong>Difficulty</strong> (Easy / Medium / Hard), <strong>Duration</strong> (5 / 10 / 15 questions). Clicks "Start Interview".</p>
+      </div>
+    </div>
+    <div class="flow-step">
+      <div class="flow-num">5</div>
+      <div class="flow-body">
+        <h4>Interview Room — Avatar Loads</h4>
+        <p>Anam.ai avatar appears on screen. Backend creates a Session in MongoDB, Gemini API generates Q1 based on role + difficulty. TTS converts Q1 → audio → Anam avatar speaks it with lip-sync.</p>
+      </div>
+    </div>
+    <div class="flow-step">
+      <div class="flow-num">6</div>
+      <div class="flow-body">
+        <h4>User Speaks Answer</h4>
+        <p>User clicks mic button → Web Speech API captures voice → transcribes to text → shows in transcript box → user clicks "Submit Answer".</p>
+      </div>
+    </div>
+    <div class="flow-step">
+      <div class="flow-num">7</div>
+      <div class="flow-body">
+        <h4>AI Evaluates Answer</h4>
+        <p>Frontend sends (question + answer) to backend → backend calls Gemini API → receives <code>{ score, feedback, strengths, missing_points }</code> → score saved to DB → next question generated.</p>
+      </div>
+    </div>
+    <div class="flow-step">
+      <div class="flow-num">8</div>
+      <div class="flow-body">
+        <h4>Avatar Delivers Feedback + Next Question</h4>
+        <p>Avatar speaks a short feedback line ("Good point! You could also mention...") then transitions to next question. This repeats for all questions.</p>
+      </div>
+    </div>
+    <div class="flow-step">
+      <div class="flow-num">9</div>
+      <div class="flow-body">
+        <h4>Session Complete</h4>
+        <p>After final question, Gemini gives an overall performance summary. Session marked <code>completed</code> in DB. User redirected to <code>/session/[id]</code> review page.</p>
+      </div>
+    </div>
+    <div class="flow-step">
+      <div class="flow-num">10</div>
+      <div class="flow-body">
+        <h4>Session Review</h4>
+        <p>User sees full Q&A transcript, per-question scores, overall score, strengths, weak areas. Premium users can download PDF report. Email summary sent via Resend.</p>
+      </div>
+    </div>
+    <div class="flow-step">
+      <div class="flow-num">11</div>
+      <div class="flow-body">
+        <h4>Upgrade to Premium (Optional)</h4>
+        <p>Free users hit 3-session limit → see upgrade prompt → Razorpay payment modal → subscription activated → unlimited sessions unlocked.</p>
+      </div>
+    </div>
+  </div>
+
+  <hr class="divider">
+  <div class="section-title"><span class="icon">🔄</span> Interview Room Loop (Core Loop)</div>
+  <div class="timeline">
+    <div class="tl-step"><div class="tl-num">1</div><div class="tl-label">Session starts<br>Q1 generated</div></div>
+    <div class="tl-step"><div class="tl-num">2</div><div class="tl-label">Avatar speaks<br>question via TTS</div></div>
+    <div class="tl-step"><div class="tl-num">3</div><div class="tl-label">User activates<br>microphone</div></div>
+    <div class="tl-step"><div class="tl-num">4</div><div class="tl-label">Web Speech<br>transcribes answer</div></div>
+    <div class="tl-step"><div class="tl-num">5</div><div class="tl-label">Gemini scores<br>the answer</div></div>
+    <div class="tl-step"><div class="tl-num">6</div><div class="tl-label">Score saved<br>to MongoDB</div></div>
+    <div class="tl-step"><div class="tl-num">7</div><div class="tl-label">Avatar gives<br>feedback</div></div>
+    <div class="tl-step"><div class="tl-num">8</div><div class="tl-label">Next Q or<br>session ends</div></div>
+  </div>
+</div>
+
+<!-- ═══════════════════ TAB: PAGES ═══════════════════ -->
+<div id="tab-pages" class="tab-content">
+
+  <div class="section-title"><span class="icon">📄</span> All Pages (9 Total)</div>
+  <div class="grid-2">
+
+    <div class="page-card">
+      <div class="page-icon purple">🏠</div>
+      <div>
+        <div class="page-route">/</div>
+        <div class="page-title">Landing Page</div>
+        <div class="page-desc">Hero section with avatar demo, feature cards, how-it-works steps, testimonials, pricing plans (Free vs Premium), FAQ, footer with links.</div>
+        <div style="margin-top:8px"><span class="badge badge-muted">Public</span> <span class="badge badge-cyan">SSG</span></div>
+      </div>
+    </div>
+
+    <div class="page-card">
+      <div class="page-icon cyan">🔐</div>
+      <div>
+        <div class="page-route">/signup &amp; /login</div>
+        <div class="page-title">Auth Pages</div>
+        <div class="page-desc">Signup: name, email, password with confirm. Login: email + password. JWT stored in httpOnly cookie. Google OAuth optional future upgrade.</div>
+        <div style="margin-top:8px"><span class="badge badge-muted">Public</span></div>
+      </div>
+    </div>
+
+    <div class="page-card">
+      <div class="page-icon green">📊</div>
+      <div>
+        <div class="page-route">/dashboard</div>
+        <div class="page-title">User Dashboard</div>
+        <div class="page-desc">Score trend chart (Recharts), recent sessions list, average score per role, free sessions remaining badge, "New Interview" CTA, plan status card.</div>
+        <div style="margin-top:8px"><span class="badge badge-purple">Auth Required</span> <span class="badge badge-cyan">SSR</span></div>
+      </div>
+    </div>
+
+    <div class="page-card">
+      <div class="page-icon amber">⚙️</div>
+      <div>
+        <div class="page-route">/interview/setup</div>
+        <div class="page-title">Interview Setup</div>
+        <div class="page-desc">Role selector cards (Frontend / Backend / System Design / HR / Full Stack), difficulty toggle (Easy / Medium / Hard), question count slider (5–15), mic permission check.</div>
+        <div style="margin-top:8px"><span class="badge badge-purple">Auth Required</span></div>
+      </div>
+    </div>
+
+    <div class="page-card" style="border-color: rgba(124,58,237,0.5);">
+      <div class="page-icon purple">🎙️</div>
+      <div>
+        <div class="page-route">/interview/[sessionId]</div>
+        <div class="page-title">⭐ Interview Room (Main Page)</div>
+        <div class="page-desc">Anam avatar video panel (left), transcript + score sidebar (right), mic button, progress bar, current question display, answer text box, timer, skip button.</div>
+        <div style="margin-top:8px"><span class="badge badge-purple">Auth Required</span> <span class="badge badge-red">No SSR — Client Only</span></div>
+      </div>
+    </div>
+
+    <div class="page-card">
+      <div class="page-icon cyan">📋</div>
+      <div>
+        <div class="page-route">/session/[sessionId]</div>
+        <div class="page-title">Session Review</div>
+        <div class="page-desc">Full Q&amp;A transcript, per-question score bars, overall score with grade (A/B/C/D), strengths list, improvement areas, Download PDF button (Premium), retake button.</div>
+        <div style="margin-top:8px"><span class="badge badge-purple">Auth Required</span> <span class="badge badge-cyan">SSR</span></div>
+      </div>
+    </div>
+
+    <div class="page-card">
+      <div class="page-icon green">💳</div>
+      <div>
+        <div class="page-route">/pricing</div>
+        <div class="page-title">Pricing Page</div>
+        <div class="page-desc">Free vs Premium plan comparison table, feature checklist, Razorpay payment button for monthly/annual, money-back badge, FAQ section.</div>
+        <div style="margin-top:8px"><span class="badge badge-muted">Public</span> <span class="badge badge-cyan">SSG</span></div>
+      </div>
+    </div>
+
+    <div class="page-card">
+      <div class="page-icon amber">👤</div>
+      <div>
+        <div class="page-route">/profile</div>
+        <div class="page-title">Profile Settings</div>
+        <div class="page-desc">Update name, email, password, avatar upload (Cloudinary), preferred interview role, notification preferences, delete account, subscription management.</div>
+        <div style="margin-top:8px"><span class="badge badge-purple">Auth Required</span></div>
+      </div>
+    </div>
+
+    <div class="page-card">
+      <div class="page-icon red">⚠️</div>
+      <div>
+        <div class="page-route">/404 &amp; /500</div>
+        <div class="page-title">Error Pages</div>
+        <div class="page-desc">Custom 404 (Not Found) with animated avatar looking confused. Custom 500 (Server Error) with retry button. Both match dark theme.</div>
+        <div style="margin-top:8px"><span class="badge badge-muted">System</span></div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ═══════════════════ TAB: FRONTEND ═══════════════════ -->
+<div id="tab-frontend" class="tab-content">
+
+  <div class="section-title"><span class="icon">📁</span> Folder Structure</div>
+  <pre><span class="hl-com">frontend/</span>
+<span class="hl-com">├── app/                              ← Next.js App Router</span>
+<span class="hl-com">│   ├── (auth)/</span>
+<span class="hl-key">│   │   ├── login/page.tsx</span>
+<span class="hl-key">│   │   └── signup/page.tsx</span>
+<span class="hl-com">│   ├── (protected)/                  ← Requires JWT</span>
+<span class="hl-key">│   │   ├── dashboard/page.tsx</span>
+<span class="hl-key">│   │   ├── interview/</span>
+<span class="hl-key">│   │   │   ├── setup/page.tsx</span>
+<span class="hl-key">│   │   │   └── [sessionId]/page.tsx  ← Main interview room</span>
+<span class="hl-key">│   │   ├── session/[sessionId]/page.tsx</span>
+<span class="hl-key">│   │   └── profile/page.tsx</span>
+<span class="hl-com">│   ├── pricing/page.tsx</span>
+<span class="hl-com">│   ├── page.tsx                      ← Landing</span>
+<span class="hl-com">│   ├── layout.tsx</span>
+<span class="hl-com">│   └── not-found.tsx</span>
+<span class="hl-com">│</span>
+<span class="hl-com">├── components/</span>
+<span class="hl-com">│   ├── avatar/</span>
+<span class="hl-key">│   │   ├── AnamAvatar.tsx            ← Anam SDK wrapper component</span>
+<span class="hl-key">│   │   ├── AvatarControls.tsx        ← Mute, fullscreen, end session</span>
+<span class="hl-key">│   │   └── AvatarLoader.tsx          ← Skeleton while avatar loads</span>
+<span class="hl-com">│   ├── interview/</span>
+<span class="hl-key">│   │   ├── MicButton.tsx             ← Web Speech API recorder</span>
+<span class="hl-key">│   │   ├── TranscriptBox.tsx         ← Shows live transcription</span>
+<span class="hl-key">│   │   ├── QuestionDisplay.tsx       ← Current question card</span>
+<span class="hl-key">│   │   ├── ProgressBar.tsx           ← Q3/10 progress</span>
+<span class="hl-key">│   │   ├── ScoreCard.tsx             ← Per-question score popup</span>
+<span class="hl-key">│   │   └── SessionTimer.tsx          ← Countdown / elapsed time</span>
+<span class="hl-com">│   ├── dashboard/</span>
+<span class="hl-key">│   │   ├── ScoreChart.tsx            ← Recharts line chart</span>
+<span class="hl-key">│   │   ├── SessionList.tsx           ← Past sessions table</span>
+<span class="hl-key">│   │   └── StatCard.tsx              ← Avg score / streak</span>
+<span class="hl-com">│   ├── layout/</span>
+<span class="hl-key">│   │   ├── Navbar.tsx</span>
+<span class="hl-key">│   │   ├── Sidebar.tsx               ← Dashboard sidebar</span>
+<span class="hl-key">│   │   └── Footer.tsx</span>
+<span class="hl-com">│   └── ui/                           ← shadcn/ui components</span>
+<span class="hl-com">│</span>
+<span class="hl-com">├── lib/</span>
+<span class="hl-key">│   ├── anam.ts                       ← Anam client init + talk()</span>
+<span class="hl-key">│   ├── tts.ts                        ← Web Speech / ElevenLabs TTS</span>
+<span class="hl-key">│   ├── stt.ts                        ← Web Speech recognition</span>
+<span class="hl-key">│   ├── api.ts                        ← Axios instance + interceptors</span>
+<span class="hl-key">│   └── utils.ts</span>
+<span class="hl-com">│</span>
+<span class="hl-com">├── store/</span>
+<span class="hl-key">│   ├── authStore.ts                  ← Zustand: user, JWT token</span>
+<span class="hl-key">│   └── interviewStore.ts             ← Zustand: session, questions, scores</span>
+<span class="hl-com">│</span>
+<span class="hl-com">├── hooks/</span>
+<span class="hl-key">│   ├── useSpeechRecognition.ts       ← STT custom hook</span>
+<span class="hl-key">│   ├── useAnamAvatar.ts              ← Avatar init + control</span>
+<span class="hl-key">│   └── useSession.ts                 ← Interview session lifecycle</span>
+<span class="hl-com">│</span>
+<span class="hl-com">└── types/</span>
+<span class="hl-key">    ├── interview.ts</span>
+<span class="hl-key">    ├── user.ts</span>
+<span class="hl-key">    └── session.ts</span></pre>
+
+  <hr class="divider">
+  <div class="section-title"><span class="icon">🧩</span> Key Components</div>
+  <div class="card">
+    <div class="component-row">
+      <div class="comp-file">AnamAvatar.tsx</div>
+      <div class="comp-desc">Wraps <code>@anam-ai/js-sdk</code>. Renders avatar in a <code>&lt;video&gt;</code> element. Exposes <code>speak(text)</code> method. Handles loading state and errors.</div>
+    </div>
+    <div class="component-row">
+      <div class="comp-file">MicButton.tsx</div>
+      <div class="comp-desc">Controls Web Speech API. States: idle → listening → processing. Sends final transcript to parent via callback.</div>
+    </div>
+    <div class="component-row">
+      <div class="comp-file">TranscriptBox.tsx</div>
+      <div class="comp-desc">Shows live interim transcription while user speaks. Final transcript shown in a text area for editing before submitting.</div>
+    </div>
+    <div class="component-row">
+      <div class="comp-file">ScoreCard.tsx</div>
+      <div class="comp-desc">Animated popup after each answer. Shows score out of 100, strengths (green), improvement areas (amber), one-line feedback from Gemini.</div>
+    </div>
+    <div class="component-row">
+      <div class="comp-file">ScoreChart.tsx</div>
+      <div class="comp-desc">Recharts LineChart showing score per session over time. Color: purple line on dark grid. Hover tooltip with session date + role.</div>
+    </div>
+    <div class="component-row">
+      <div class="comp-file">interviewStore.ts</div>
+      <div class="comp-desc">Zustand store: <code>sessionId, currentQ, questionIndex, totalQuestions, scores[], status</code>. Actions: <code>nextQuestion(), saveScore(), endSession()</code>.</div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════ TAB: BACKEND ═══════════════════ -->
+<div id="tab-backend" class="tab-content">
+
+  <div class="section-title"><span class="icon">📁</span> Backend Folder Structure</div>
+  <pre><span class="hl-com">backend/</span>
+<span class="hl-com">├── routes/</span>
+<span class="hl-key">│   ├── auth.js          ← /api/auth/*</span>
+<span class="hl-key">│   ├── interview.js     ← /api/interview/*</span>
+<span class="hl-key">│   ├── sessions.js      ← /api/sessions/*</span>
+<span class="hl-key">│   ├── payment.js       ← /api/payment/*</span>
+<span class="hl-key">│   └── user.js          ← /api/user/*</span>
+<span class="hl-com">│</span>
+<span class="hl-com">├── services/</span>
+<span class="hl-key">│   ├── geminiService.js ← generateQuestion(), evaluateAnswer(), summarize()</span>
+<span class="hl-key">│   ├── anamService.js   ← getSessionToken() — backend secures API key</span>
+<span class="hl-key">│   ├── ttsService.js    ← ElevenLabs TTS call</span>
+<span class="hl-key">│   └── emailService.js  ← Resend transactional emails</span>
+<span class="hl-com">│</span>
+<span class="hl-com">├── models/              ← Mongoose schemas</span>
+<span class="hl-key">│   ├── User.js</span>
+<span class="hl-key">│   ├── Session.js</span>
+<span class="hl-key">│   ├── Question.js</span>
+<span class="hl-key">│   ├── Score.js</span>
+<span class="hl-key">│   └── Subscription.js</span>
+<span class="hl-com">│</span>
+<span class="hl-com">├── middleware/</span>
+<span class="hl-key">│   ├── auth.js          ← verifyJWT middleware</span>
+<span class="hl-key">│   ├── planGuard.js     ← checks if free user hit session limit</span>
+<span class="hl-key">│   └── errorHandler.js</span>
+<span class="hl-com">│</span>
+<span class="hl-com">├── config/</span>
+<span class="hl-key">│   ├── db.js            ← MongoDB Atlas connection</span>
+<span class="hl-key">│   └── constants.js     ← plan limits, roles, difficulties</span>
+<span class="hl-com">│</span>
+<span class="hl-com">└── server.js            ← Express app entry point</span></pre>
+
+  <hr class="divider">
+  <div class="section-title"><span class="icon">🔌</span> API Endpoints (18 Total)</div>
+
+  <div style="margin-bottom:20px">
+    <div style="font-weight:600;color:var(--muted);font-size:12px;margin-bottom:8px;text-transform:uppercase;letter-spacing:1px;">AUTH — /api/auth</div>
+    <div class="card" style="padding:0;overflow:hidden">
+      <table>
+        <thead><tr><th>Method</th><th>Endpoint</th><th>Body</th><th>Response</th><th>Auth</th></tr></thead>
+        <tbody>
+          <tr><td><span class="method POST">POST</span></td><td><code>/api/auth/signup</code></td><td>name, email, password</td><td>user object + JWT token</td><td><span class="badge badge-muted">Public</span></td></tr>
+          <tr><td><span class="method POST">POST</span></td><td><code>/api/auth/login</code></td><td>email, password</td><td>user object + JWT token</td><td><span class="badge badge-muted">Public</span></td></tr>
+          <tr><td><span class="method POST">POST</span></td><td><code>/api/auth/logout</code></td><td>—</td><td>{ success: true }</td><td><span class="badge badge-purple">JWT</span></td></tr>
+          <tr><td><span class="method GET">GET</span></td><td><code>/api/auth/me</code></td><td>—</td><td>current user object</td><td><span class="badge badge-purple">JWT</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div style="margin-bottom:20px">
+    <div style="font-weight:600;color:var(--muted);font-size:12px;margin-bottom:8px;text-transform:uppercase;letter-spacing:1px;">INTERVIEW — /api/interview</div>
+    <div class="card" style="padding:0;overflow:hidden">
+      <table>
+        <thead><tr><th>Method</th><th>Endpoint</th><th>Body</th><th>Response</th><th>Auth</th></tr></thead>
+        <tbody>
+          <tr><td><span class="method POST">POST</span></td><td><code>/api/interview/start</code></td><td>role, difficulty, totalQ</td><td>sessionId + first question</td><td><span class="badge badge-purple">JWT</span></td></tr>
+          <tr><td><span class="method POST">POST</span></td><td><code>/api/interview/answer</code></td><td>sessionId, questionId, answer</td><td>{ score, feedback, nextQuestion }</td><td><span class="badge badge-purple">JWT</span></td></tr>
+          <tr><td><span class="method POST">POST</span></td><td><code>/api/interview/end</code></td><td>sessionId</td><td>final summary + overall score</td><td><span class="badge badge-purple">JWT</span></td></tr>
+          <tr><td><span class="method GET">GET</span></td><td><code>/api/interview/anam-token</code></td><td>—</td><td>Anam session token (keeps API key safe)</td><td><span class="badge badge-purple">JWT</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div style="margin-bottom:20px">
+    <div style="font-weight:600;color:var(--muted);font-size:12px;margin-bottom:8px;text-transform:uppercase;letter-spacing:1px;">SESSIONS — /api/sessions</div>
+    <div class="card" style="padding:0;overflow:hidden">
+      <table>
+        <thead><tr><th>Method</th><th>Endpoint</th><th>Body</th><th>Response</th><th>Auth</th></tr></thead>
+        <tbody>
+          <tr><td><span class="method GET">GET</span></td><td><code>/api/sessions</code></td><td>—</td><td>array of user's sessions</td><td><span class="badge badge-purple">JWT</span></td></tr>
+          <tr><td><span class="method GET">GET</span></td><td><code>/api/sessions/:id</code></td><td>—</td><td>full session with Q&A + scores</td><td><span class="badge badge-purple">JWT</span></td></tr>
+          <tr><td><span class="method DELETE">DELETE</span></td><td><code>/api/sessions/:id</code></td><td>—</td><td>{ deleted: true }</td><td><span class="badge badge-purple">JWT</span></td></tr>
+          <tr><td><span class="method GET">GET</span></td><td><code>/api/sessions/stats</code></td><td>—</td><td>avg scores, session count, streak</td><td><span class="badge badge-purple">JWT</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div style="margin-bottom:20px">
+    <div style="font-weight:600;color:var(--muted);font-size:12px;margin-bottom:8px;text-transform:uppercase;letter-spacing:1px;">USER — /api/user</div>
+    <div class="card" style="padding:0;overflow:hidden">
+      <table>
+        <thead><tr><th>Method</th><th>Endpoint</th><th>Body</th><th>Response</th><th>Auth</th></tr></thead>
+        <tbody>
+          <tr><td><span class="method PUT">PUT</span></td><td><code>/api/user/profile</code></td><td>name, email, avatar</td><td>updated user object</td><td><span class="badge badge-purple">JWT</span></td></tr>
+          <tr><td><span class="method PUT">PUT</span></td><td><code>/api/user/password</code></td><td>oldPassword, newPassword</td><td>{ success: true }</td><td><span class="badge badge-purple">JWT</span></td></tr>
+          <tr><td><span class="method DELETE">DELETE</span></td><td><code>/api/user/account</code></td><td>password</td><td>{ deleted: true }</td><td><span class="badge badge-purple">JWT</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div style="margin-bottom:20px">
+    <div style="font-weight:600;color:var(--muted);font-size:12px;margin-bottom:8px;text-transform:uppercase;letter-spacing:1px;">PAYMENT — /api/payment</div>
+    <div class="card" style="padding:0;overflow:hidden">
+      <table>
+        <thead><tr><th>Method</th><th>Endpoint</th><th>Body</th><th>Response</th><th>Auth</th></tr></thead>
+        <tbody>
+          <tr><td><span class="method POST">POST</span></td><td><code>/api/payment/create-order</code></td><td>plan (monthly/annual)</td><td>Razorpay order object</td><td><span class="badge badge-purple">JWT</span></td></tr>
+          <tr><td><span class="method POST">POST</span></td><td><code>/api/payment/verify</code></td><td>razorpay_payment_id, signature</td><td>subscription activated</td><td><span class="badge badge-purple">JWT</span></td></tr>
+          <tr><td><span class="method GET">GET</span></td><td><code>/api/payment/subscription</code></td><td>—</td><td>current plan + expiry date</td><td><span class="badge badge-purple">JWT</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <hr class="divider">
+  <div class="section-title"><span class="icon">🧠</span> Gemini Service — Prompt Design</div>
+  <pre><span class="hl-com">// geminiService.js</span>
+
+<span class="hl-com">// 1. Generate Question</span>
+<span class="hl-fn">generateQuestion</span>(<span class="hl-key">role</span>, <span class="hl-key">difficulty</span>, <span class="hl-key">previousQuestions</span>) {
+  <span class="hl-key">prompt</span> = <span class="hl-str">`You are a technical interviewer for a ${role} position.
+  Difficulty: ${difficulty}.
+  Ask ONE interview question that hasn't been asked yet.
+  Previous questions: ${previousQuestions.join(', ')}
+  Return only the question text, nothing else.`</span>
+}
+
+<span class="hl-com">// 2. Evaluate Answer</span>
+<span class="hl-fn">evaluateAnswer</span>(<span class="hl-key">question</span>, <span class="hl-key">answer</span>, <span class="hl-key">role</span>) {
+  <span class="hl-key">prompt</span> = <span class="hl-str">`You are evaluating an interview answer for a ${role} role.
+  Question: "${question}"
+  Candidate's answer: "${answer}"
+
+  Evaluate and return ONLY valid JSON:
+  {
+    "score": number (0-100),
+    "feedback": "one sentence summary",
+    "strengths": ["point 1", "point 2"],
+    "missing": ["point 1", "point 2"],
+    "example": "brief example of a good answer"
+  }`</span>
+}
+
+<span class="hl-com">// 3. Session Summary</span>
+<span class="hl-fn">summarizeSession</span>(<span class="hl-key">allQA</span>, <span class="hl-key">role</span>) {
+  <span class="hl-key">prompt</span> = <span class="hl-str">`Summarize this interview performance for a ${role} role.
+  All Q&A: ${JSON.stringify(allQA)}
+  Return JSON: { overallGrade, strongTopics[], weakTopics[], advice }`</span>
+}</pre>
+</div>
+
+<!-- ═══════════════════ TAB: DATABASE ═══════════════════ -->
+<div id="tab-database" class="tab-content">
+
+  <div class="section-title"><span class="icon">🗄️</span> MongoDB Collections (5 Total)</div>
+
+  <!-- Users -->
+  <div style="margin-bottom:24px">
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px">
+      <span class="badge badge-cyan">Collection</span>
+      <span style="font-size:16px;font-weight:700">users</span>
+      <span class="badge badge-muted">stores all registered users</span>
+    </div>
+    <pre><span class="hl-com">// models/User.js</span>
+{
+  <span class="hl-key">_id</span>:           <span class="hl-type">ObjectId</span>,
+  <span class="hl-key">name</span>:          <span class="hl-type">String</span>,  <span class="hl-com">// required</span>
+  <span class="hl-key">email</span>:         <span class="hl-type">String</span>,  <span class="hl-com">// unique, required, lowercase</span>
+  <span class="hl-key">password</span>:      <span class="hl-type">String</span>,  <span class="hl-com">// bcrypt hashed</span>
+  <span class="hl-key">avatar</span>:        <span class="hl-type">String</span>,  <span class="hl-com">// Cloudinary URL</span>
+  <span class="hl-key">plan</span>:          <span class="hl-str">'free'</span> | <span class="hl-str">'premium'</span>,   <span class="hl-com">// default: 'free'</span>
+  <span class="hl-key">sessionsUsed</span>:  <span class="hl-num">Number</span>,  <span class="hl-com">// resets monthly</span>
+  <span class="hl-key">sessionsLimit</span>: <span class="hl-num">Number</span>,  <span class="hl-com">// 3 for free, Infinity for premium</span>
+  <span class="hl-key">preferredRole</span>: <span class="hl-type">String</span>,  <span class="hl-com">// 'frontend' | 'backend' | 'fullstack' | 'hr'</span>
+  <span class="hl-key">isVerified</span>:    <span class="hl-type">Boolean</span>, <span class="hl-com">// email verification</span>
+  <span class="hl-key">lastLogin</span>:     <span class="hl-type">Date</span>,
+  <span class="hl-key">createdAt</span>:     <span class="hl-type">Date</span>,
+  <span class="hl-key">updatedAt</span>:     <span class="hl-type">Date</span>
+}
+<span class="hl-com">// Indexes: email (unique)</span></pre>
+  </div>
+
+  <!-- Sessions -->
+  <div style="margin-bottom:24px">
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px">
+      <span class="badge badge-purple">Collection</span>
+      <span style="font-size:16px;font-weight:700">sessions</span>
+      <span class="badge badge-muted">each interview session with full Q&amp;A</span>
+    </div>
+    <pre><span class="hl-com">// models/Session.js</span>
+{
+  <span class="hl-key">_id</span>:           <span class="hl-type">ObjectId</span>,
+  <span class="hl-key">userId</span>:        <span class="hl-type">ObjectId</span>,   <span class="hl-com">// ref: users</span>
+  <span class="hl-key">role</span>:          <span class="hl-type">String</span>,    <span class="hl-com">// 'frontend' | 'backend' | 'systemdesign' | 'hr' | 'fullstack'</span>
+  <span class="hl-key">difficulty</span>:    <span class="hl-type">String</span>,    <span class="hl-com">// 'easy' | 'medium' | 'hard'</span>
+  <span class="hl-key">totalQuestions</span>: <span class="hl-num">Number</span>,   <span class="hl-com">// 5 | 10 | 15</span>
+  <span class="hl-key">questions</span>: [
+    {
+      <span class="hl-key">questionText</span>: <span class="hl-type">String</span>,
+      <span class="hl-key">answerText</span>:   <span class="hl-type">String</span>,   <span class="hl-com">// user's transcribed answer</span>
+      <span class="hl-key">score</span>:         <span class="hl-num">Number</span>,   <span class="hl-com">// 0–100 from Gemini</span>
+      <span class="hl-key">feedback</span>:      <span class="hl-type">String</span>,
+      <span class="hl-key">strengths</span>:   [ <span class="hl-type">String</span> ],
+      <span class="hl-key">missing</span>:     [ <span class="hl-type">String</span> ],
+      <span class="hl-key">answeredAt</span>:    <span class="hl-type">Date</span>
+    }
+  ],
+  <span class="hl-key">overallScore</span>:  <span class="hl-num">Number</span>,    <span class="hl-com">// avg of all question scores</span>
+  <span class="hl-key">grade</span>:         <span class="hl-type">String</span>,    <span class="hl-com">// 'A' | 'B' | 'C' | 'D'</span>
+  <span class="hl-key">summary</span>:       <span class="hl-type">String</span>,    <span class="hl-com">// Gemini overall feedback</span>
+  <span class="hl-key">strongTopics</span>: [ <span class="hl-type">String</span> ],
+  <span class="hl-key">weakTopics</span>:   [ <span class="hl-type">String</span> ],
+  <span class="hl-key">status</span>:        <span class="hl-str">'active'</span> | <span class="hl-str">'completed'</span> | <span class="hl-str">'abandoned'</span>,
+  <span class="hl-key">duration</span>:      <span class="hl-num">Number</span>,    <span class="hl-com">// seconds taken to complete</span>
+  <span class="hl-key">createdAt</span>:     <span class="hl-type">Date</span>,
+  <span class="hl-key">completedAt</span>:   <span class="hl-type">Date</span>
+}
+<span class="hl-com">// Indexes: userId, status, createdAt</span></pre>
+  </div>
+
+  <!-- Questions Bank -->
+  <div style="margin-bottom:24px">
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px">
+      <span class="badge badge-green">Collection</span>
+      <span style="font-size:16px;font-weight:700">questions_bank</span>
+      <span class="badge badge-muted">pre-seeded fallback questions if Gemini is slow</span>
+    </div>
+    <pre><span class="hl-com">// models/Question.js</span>
+{
+  <span class="hl-key">_id</span>:        <span class="hl-type">ObjectId</span>,
+  <span class="hl-key">role</span>:       <span class="hl-type">String</span>,    <span class="hl-com">// 'frontend' | 'backend' | 'hr' | 'systemdesign'</span>
+  <span class="hl-key">difficulty</span>: <span class="hl-type">String</span>,    <span class="hl-com">// 'easy' | 'medium' | 'hard'</span>
+  <span class="hl-key">text</span>:       <span class="hl-type">String</span>,    <span class="hl-com">// question text</span>
+  <span class="hl-key">tags</span>:     [ <span class="hl-type">String</span> ],  <span class="hl-com">// ['react', 'hooks', 'performance']</span>
+  <span class="hl-key">idealAnswer</span>: <span class="hl-type">String</span>,  <span class="hl-com">// for scoring reference</span>
+  <span class="hl-key">usedCount</span>:  <span class="hl-num">Number</span>,    <span class="hl-com">// how many times asked (analytics)</span>
+  <span class="hl-key">createdAt</span>:  <span class="hl-type">Date</span>
+}
+<span class="hl-com">// Indexes: role + difficulty (compound)</span></pre>
+  </div>
+
+  <!-- Subscriptions -->
+  <div style="margin-bottom:24px">
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px">
+      <span class="badge badge-amber">Collection</span>
+      <span style="font-size:16px;font-weight:700">subscriptions</span>
+      <span class="badge badge-muted">Razorpay payment records</span>
+    </div>
+    <pre><span class="hl-com">// models/Subscription.js</span>
+{
+  <span class="hl-key">_id</span>:              <span class="hl-type">ObjectId</span>,
+  <span class="hl-key">userId</span>:           <span class="hl-type">ObjectId</span>,   <span class="hl-com">// ref: users</span>
+  <span class="hl-key">razorpayOrderId</span>:  <span class="hl-type">String</span>,
+  <span class="hl-key">razorpayPaymentId</span>: <span class="hl-type">String</span>,
+  <span class="hl-key">plan</span>:             <span class="hl-str">'monthly'</span> | <span class="hl-str">'annual'</span>,
+  <span class="hl-key">amount</span>:           <span class="hl-num">Number</span>,    <span class="hl-com">// in paise (₹299 = 29900)</span>
+  <span class="hl-key">currency</span>:         <span class="hl-str">'INR'</span>,
+  <span class="hl-key">status</span>:           <span class="hl-str">'active'</span> | <span class="hl-str">'expired'</span> | <span class="hl-str">'cancelled'</span>,
+  <span class="hl-key">startDate</span>:        <span class="hl-type">Date</span>,
+  <span class="hl-key">endDate</span>:          <span class="hl-type">Date</span>,
+  <span class="hl-key">autoRenew</span>:        <span class="hl-type">Boolean</span>,
+  <span class="hl-key">createdAt</span>:        <span class="hl-type">Date</span>
+}
+<span class="hl-com">// Indexes: userId, status, endDate</span></pre>
+  </div>
+
+  <!-- OTP Tokens -->
+  <div style="margin-bottom:24px">
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px">
+      <span class="badge badge-red">Collection</span>
+      <span style="font-size:16px;font-weight:700">tokens</span>
+      <span class="badge badge-muted">email verification + password reset tokens</span>
+    </div>
+    <pre><span class="hl-com">// models/Token.js</span>
+{
+  <span class="hl-key">_id</span>:       <span class="hl-type">ObjectId</span>,
+  <span class="hl-key">userId</span>:    <span class="hl-type">ObjectId</span>,  <span class="hl-com">// ref: users</span>
+  <span class="hl-key">token</span>:     <span class="hl-type">String</span>,   <span class="hl-com">// random UUID</span>
+  <span class="hl-key">type</span>:      <span class="hl-str">'email_verify'</span> | <span class="hl-str">'password_reset'</span>,
+  <span class="hl-key">expiresAt</span>: <span class="hl-type">Date</span>,    <span class="hl-com">// 24h for verify, 1h for reset</span>
+  <span class="hl-key">used</span>:      <span class="hl-type">Boolean</span>,
+  <span class="hl-key">createdAt</span>: <span class="hl-type">Date</span>
+}
+<span class="hl-com">// TTL Index on expiresAt — MongoDB auto-deletes expired tokens</span></pre>
+  </div>
+
+  <hr class="divider">
+  <div class="section-title"><span class="icon">🔗</span> Collection Relationships</div>
+  <pre><span class="hl-com">users (1)</span> ──────── <span class="hl-str">has many</span> ──────── <span class="hl-cyan">(n) sessions</span>
+  users._id  ══════════════════════  sessions.userId
+
+<span class="hl-com">users (1)</span> ──────── <span class="hl-str">has many</span> ──────── <span class="hl-cyan">(n) subscriptions</span>
+  users._id  ══════════════════════  subscriptions.userId
+
+<span class="hl-com">users (1)</span> ──────── <span class="hl-str">has many</span> ──────── <span class="hl-cyan">(n) tokens</span>
+  users._id  ══════════════════════  tokens.userId
+
+<span class="hl-com">questions_bank</span> ── <span class="hl-str">standalone</span> (seeded data, no FK relationships)</span></pre>
+</div>
+
+<!-- ═══════════════════ TAB: AI PIPELINE ═══════════════════ -->
+<div id="tab-pipeline" class="tab-content">
+
+  <div class="section-title"><span class="icon">🤖</span> AI Pipeline — Step by Step</div>
+  <div style="margin-bottom:24px">
+    <div class="pipeline-step">
+      <div class="pipeline-arrow">①</div>
+      <div class="pipeline-label">User clicks "Start Interview"</div>
+      <div class="pipeline-tech">Frontend → POST /api/interview/start { role, difficulty, totalQ }</div>
+    </div>
+    <div class="pipeline-step">
+      <div class="pipeline-arrow">②</div>
+      <div class="pipeline-label">Backend creates Session</div>
+      <div class="pipeline-tech">MongoDB: sessions.insert({ status: 'active', role, difficulty }) → returns sessionId</div>
+    </div>
+    <div class="pipeline-step">
+      <div class="pipeline-arrow">③</div>
+      <div class="pipeline-label">Gemini generates Q1</div>
+      <div class="pipeline-tech">geminiService.generateQuestion(role, difficulty, []) → returns question text string</div>
+    </div>
+    <div class="pipeline-step">
+      <div class="pipeline-arrow">④</div>
+      <div class="pipeline-label">Frontend gets Q1 text</div>
+      <div class="pipeline-tech">Backend response: { sessionId, question: "Explain the virtual DOM..." }</div>
+    </div>
+    <div class="pipeline-step">
+      <div class="pipeline-arrow">⑤</div>
+      <div class="pipeline-label">Avatar speaks Q1 (TTS + Anam)</div>
+      <div class="pipeline-tech">tts.speak(question) → audio buffer → anamClient.talk(text) → avatar lip-syncs</div>
+    </div>
+    <div class="pipeline-step">
+      <div class="pipeline-arrow">⑥</div>
+      <div class="pipeline-label">User activates mic</div>
+      <div class="pipeline-tech">Web Speech API: SpeechRecognition → interim results shown → final transcript on stop</div>
+    </div>
+    <div class="pipeline-step">
+      <div class="pipeline-arrow">⑦</div>
+      <div class="pipeline-label">User submits answer</div>
+      <div class="pipeline-tech">Frontend → POST /api/interview/answer { sessionId, questionText, answerText }</div>
+    </div>
+    <div class="pipeline-step">
+      <div class="pipeline-arrow">⑧</div>
+      <div class="pipeline-label">Gemini evaluates answer</div>
+      <div class="pipeline-tech">geminiService.evaluateAnswer(question, answer) → { score, feedback, strengths, missing }</div>
+    </div>
+    <div class="pipeline-step">
+      <div class="pipeline-arrow">⑨</div>
+      <div class="pipeline-label">Score saved to MongoDB</div>
+      <div class="pipeline-tech">sessions.questions.push({ questionText, answerText, score, feedback }) → update session</div>
+    </div>
+    <div class="pipeline-step">
+      <div class="pipeline-arrow">⑩</div>
+      <div class="pipeline-label">Avatar gives feedback + asks Q2</div>
+      <div class="pipeline-tech">Backend returns { score, feedback, nextQuestion } → avatar speaks feedback → asks Q2</div>
+    </div>
+    <div class="pipeline-step">
+      <div class="pipeline-arrow">⑪</div>
+      <div class="pipeline-label">Loop repeats for all questions</div>
+      <div class="pipeline-tech">Steps ⑤–⑩ repeat until questionIndex === totalQuestions</div>
+    </div>
+    <div class="pipeline-step">
+      <div class="pipeline-arrow">⑫</div>
+      <div class="pipeline-label">Session ends → Gemini summarizes</div>
+      <div class="pipeline-tech">POST /api/interview/end → Gemini overall summary → session.status = 'completed' → email sent</div>
+    </div>
+  </div>
+
+  <hr class="divider">
+  <div class="section-title"><span class="icon">🎙️</span> TTS Strategy</div>
+  <div class="grid-2">
+    <div class="card">
+      <h3 style="color:var(--green)">Option A — Web Speech API (Free, Instant)</h3>
+      <pre style="margin-top:8px"><span class="hl-fn">function</span> <span class="hl-key">speak</span>(text) {
+  <span class="hl-key">const</span> u = <span class="hl-key">new</span> <span class="hl-type">SpeechSynthesisUtterance</span>(text)
+  u.voice = speechSynthesis.getVoices()
+           .find(v => v.name.includes(<span class="hl-str">'Google UK'</span>))
+  u.rate  = <span class="hl-num">0.95</span>
+  u.pitch = <span class="hl-num">1.0</span>
+  speechSynthesis.speak(u)
+}</pre>
+      <p style="color:var(--green);font-size:12px;margin-top:6px">✅ 100% Free · No API key · Works in Chrome/Edge</p>
+    </div>
+    <div class="card">
+      <h3 style="color:var(--amber)">Option B — ElevenLabs (Better Quality)</h3>
+      <pre style="margin-top:8px"><span class="hl-com">// Backend call (keeps API key safe)</span>
+<span class="hl-key">const</span> res = <span class="hl-key">await</span> fetch(
+  <span class="hl-str">`/v1/text-to-speech/${voiceId}`</span>, {
+  method: <span class="hl-str">'POST'</span>,
+  headers: { <span class="hl-str">'xi-api-key'</span>: process.env.ELEVEN_KEY },
+  body: JSON.stringify({ text, voice_settings: {...} })
+})
+<span class="hl-key">const</span> audio = <span class="hl-key">await</span> res.arrayBuffer()</pre>
+      <p style="color:var(--amber);font-size:12px;margin-top:6px">⚡ Free: 10,000 chars/month · Realistic voice · Better for demos</p>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════ TAB: REQUIREMENTS ═══════════════════ -->
+<div id="tab-requirements" class="tab-content">
+
+  <div class="section-title"><span class="icon">📦</span> All Services — Free vs Paid</div>
+  <div class="grid-2" style="margin-bottom:28px">
+
+    <div class="req-card req-free">
+      <h3>✅ FREE Services</h3>
+
+      <div class="req-row">
+        <div>
+          <div class="req-name">Google Gemini API</div>
+          <div class="req-use">AI brain — questions + answer evaluation</div>
+          <div style="color:var(--cyan);font-size:11px;margin-top:2px">→ aistudio.google.com/app/apikey</div>
+        </div>
+        <div class="req-limit">1M tokens/day<br>15 req/min</div>
+      </div>
+
+      <div class="req-row">
+        <div>
+          <div class="req-name">Anam.ai SDK</div>
+          <div class="req-use">AI avatar + lip-sync</div>
+          <div style="color:var(--cyan);font-size:11px;margin-top:2px">→ anam.ai → developer signup</div>
+        </div>
+        <div class="req-limit">Free dev tier<br>(limited sessions)</div>
+      </div>
+
+      <div class="req-row">
+        <div>
+          <div class="req-name">Web Speech API</div>
+          <div class="req-use">STT (mic → text) + TTS (text → voice)</div>
+          <div style="color:var(--cyan);font-size:11px;margin-top:2px">→ Browser built-in, no signup</div>
+        </div>
+        <div class="req-limit">100% Free<br>No limits</div>
+      </div>
+
+      <div class="req-row">
+        <div>
+          <div class="req-name">MongoDB Atlas M0</div>
+          <div class="req-use">Database — users, sessions, scores</div>
+          <div style="color:var(--cyan);font-size:11px;margin-top:2px">→ mongodb.com/cloud/atlas</div>
+        </div>
+        <div class="req-limit">512 MB<br>Forever free</div>
+      </div>
+
+      <div class="req-row">
+        <div>
+          <div class="req-name">ElevenLabs TTS</div>
+          <div class="req-use">High quality voice for avatar</div>
+          <div style="color:var(--cyan);font-size:11px;margin-top:2px">→ elevenlabs.io/sign-up</div>
+        </div>
+        <div class="req-limit">10,000 chars<br>/month</div>
+      </div>
+
+      <div class="req-row">
+        <div>
+          <div class="req-name">Razorpay (Test Mode)</div>
+          <div class="req-use">Payment gateway for subscriptions</div>
+          <div style="color:var(--cyan);font-size:11px;margin-top:2px">→ dashboard.razorpay.com/signup</div>
+        </div>
+        <div class="req-limit">Test mode free<br>Live: 2% per txn</div>
+      </div>
+
+      <div class="req-row">
+        <div>
+          <div class="req-name">Resend Email</div>
+          <div class="req-use">Verification emails, session summaries</div>
+          <div style="color:var(--cyan);font-size:11px;margin-top:2px">→ resend.com/signup</div>
+        </div>
+        <div class="req-limit">3,000 emails<br>/month</div>
+      </div>
+
+      <div class="req-row">
+        <div>
+          <div class="req-name">Cloudinary</div>
+          <div class="req-use">User profile image uploads</div>
+          <div style="color:var(--cyan);font-size:11px;margin-top:2px">→ cloudinary.com/users/register_free</div>
+        </div>
+        <div class="req-limit">25 GB storage<br>25 GB bandwidth</div>
+      </div>
+
+      <div class="req-row">
+        <div>
+          <div class="req-name">Vercel</div>
+          <div class="req-use">Frontend deployment (Next.js)</div>
+          <div style="color:var(--cyan);font-size:11px;margin-top:2px">→ vercel.com/signup → connect GitHub</div>
+        </div>
+        <div class="req-limit">Unlimited deploys<br>Free hobby tier</div>
+      </div>
+
+      <div class="req-row">
+        <div>
+          <div class="req-name">Render.com</div>
+          <div class="req-use">Backend Node.js hosting</div>
+          <div style="color:var(--cyan);font-size:11px;margin-top:2px">→ render.com → new web service</div>
+        </div>
+        <div class="req-limit">Free tier<br>(sleeps ~15min idle)</div>
+      </div>
+    </div>
+
+    <div class="req-card req-paid">
+      <h3>💳 PAID Upgrades (Optional)</h3>
+
+      <div class="req-row">
+        <div>
+          <div class="req-name">ElevenLabs Starter</div>
+          <div class="req-use">30K chars/month, better voices, no watermark</div>
+        </div>
+        <div class="req-limit">$5 / month</div>
+      </div>
+
+      <div class="req-row">
+        <div>
+          <div class="req-name">Anam.ai Paid Plan</div>
+          <div class="req-use">More avatar sessions, custom personas, HD quality</div>
+        </div>
+        <div class="req-limit">Check anam.ai<br>pricing page</div>
+      </div>
+
+      <div class="req-row">
+        <div>
+          <div class="req-name">Render Starter</div>
+          <div class="req-use">No sleep mode — backend always on</div>
+        </div>
+        <div class="req-limit">$7 / month</div>
+      </div>
+
+      <div class="req-row">
+        <div>
+          <div class="req-name">MongoDB Atlas M2</div>
+          <div class="req-use">2GB storage, better performance</div>
+        </div>
+        <div class="req-limit">$9 / month</div>
+      </div>
+
+      <div class="req-row">
+        <div>
+          <div class="req-name">Gemini 1.5 Pro</div>
+          <div class="req-use">Better evaluation quality vs flash model</div>
+        </div>
+        <div class="req-limit">Pay per token<br>~$0.07/1M</div>
+      </div>
+
+      <div class="req-row">
+        <div>
+          <div class="req-name">Custom Domain</div>
+          <div class="req-use">interviewmentor.ai or similar</div>
+        </div>
+        <div class="req-limit">~$12 / year</div>
+      </div>
+
+      <div style="margin-top:16px;padding:12px;background:rgba(245,158,11,0.08);border-radius:8px;border:1px solid rgba(245,158,11,0.2)">
+        <div style="font-weight:600;font-size:13px;color:var(--amber);margin-bottom:4px">💡 Minimum to go LIVE with paid features</div>
+        <div style="color:var(--muted);font-size:12px">Render Starter ($7) + Custom domain ($12/yr) = ~$8/month total. Everything else runs free tier comfortably for a portfolio project.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section-title"><span class="icon">🔑</span> Environment Variables (.env)</div>
+  <pre><span class="hl-com"># ── BACKEND .env ──────────────────────────────</span>
+
+<span class="hl-com"># Server</span>
+<span class="hl-key">PORT</span>=<span class="hl-num">5000</span>
+<span class="hl-key">NODE_ENV</span>=<span class="hl-str">development</span>
+<span class="hl-key">CLIENT_URL</span>=<span class="hl-str">http://localhost:3000</span>
+
+<span class="hl-com"># MongoDB Atlas</span>
+<span class="hl-key">MONGODB_URI</span>=<span class="hl-str">mongodb+srv://user:pass@cluster.mongodb.net/interviewmentor</span>
+
+<span class="hl-com"># JWT</span>
+<span class="hl-key">JWT_SECRET</span>=<span class="hl-str">your_super_secret_key_here</span>
+<span class="hl-key">JWT_EXPIRES_IN</span>=<span class="hl-str">7d</span>
+
+<span class="hl-com"># Google Gemini</span>
+<span class="hl-key">GEMINI_API_KEY</span>=<span class="hl-str">AIzaSy...your_key</span>
+<span class="hl-key">GEMINI_MODEL</span>=<span class="hl-str">gemini-1.5-flash</span>
+
+<span class="hl-com"># Anam.ai</span>
+<span class="hl-key">ANAM_API_KEY</span>=<span class="hl-str">your_anam_api_key</span>
+<span class="hl-key">ANAM_PERSONA_ID</span>=<span class="hl-str">your_persona_id</span>
+
+<span class="hl-com"># ElevenLabs TTS</span>
+<span class="hl-key">ELEVENLABS_API_KEY</span>=<span class="hl-str">your_elevenlabs_key</span>
+<span class="hl-key">ELEVENLABS_VOICE_ID</span>=<span class="hl-str">21m00Tcm4TlvDq8ikWAM</span>  <span class="hl-com"># Rachel voice</span>
+
+<span class="hl-com"># Razorpay</span>
+<span class="hl-key">RAZORPAY_KEY_ID</span>=<span class="hl-str">rzp_test_xxxx</span>
+<span class="hl-key">RAZORPAY_SECRET</span>=<span class="hl-str">your_secret</span>
+<span class="hl-key">RAZORPAY_MONTHLY_PLAN</span>=<span class="hl-num">29900</span>   <span class="hl-com"># ₹299 in paise</span>
+<span class="hl-key">RAZORPAY_ANNUAL_PLAN</span>=<span class="hl-num">199900</span>   <span class="hl-com"># ₹1999 in paise</span>
+
+<span class="hl-com"># Cloudinary</span>
+<span class="hl-key">CLOUDINARY_CLOUD_NAME</span>=<span class="hl-str">your_cloud_name</span>
+<span class="hl-key">CLOUDINARY_API_KEY</span>=<span class="hl-str">your_api_key</span>
+<span class="hl-key">CLOUDINARY_API_SECRET</span>=<span class="hl-str">your_api_secret</span>
+
+<span class="hl-com"># Resend Email</span>
+<span class="hl-key">RESEND_API_KEY</span>=<span class="hl-str">re_xxxxxxxxxxxx</span>
+<span class="hl-key">FROM_EMAIL</span>=<span class="hl-str">noreply@interviewmentor.ai</span>
+
+
+<span class="hl-com"># ── FRONTEND .env.local ───────────────────────</span>
+
+<span class="hl-key">NEXT_PUBLIC_API_URL</span>=<span class="hl-str">http://localhost:5000</span>
+<span class="hl-key">NEXT_PUBLIC_RAZORPAY_KEY</span>=<span class="hl-str">rzp_test_xxxx</span></pre>
+
+  <hr class="divider">
+  <div class="section-title"><span class="icon">📅</span> Suggested Build Order (6 Weeks)</div>
+  <div class="card">
+    <table>
+      <thead><tr><th>Week</th><th>What to Build</th><th>Goal</th></tr></thead>
+      <tbody>
+        <tr><td><span class="badge badge-purple">Week 1</span></td><td>Project setup, folder structure, MongoDB models, Auth API (signup/login/JWT), Auth pages (UI)</td><td>Users can register and log in</td></tr>
+        <tr><td><span class="badge badge-cyan">Week 2</span></td><td>Anam avatar component, TTS helper, Web Speech STT, Interview room UI layout</td><td>Avatar appears and speaks on screen</td></tr>
+        <tr><td><span class="badge badge-green">Week 3</span></td><td>Gemini service (generateQuestion + evaluateAnswer), interview API routes, session MongoDB writes</td><td>Full Q→Answer→Score loop working</td></tr>
+        <tr><td><span class="badge badge-amber">Week 4</span></td><td>Dashboard with Recharts, session review page, score cards, profile page</td><td>Users can see their history and scores</td></tr>
+        <tr><td><span class="badge badge-red">Week 5</span></td><td>Razorpay subscription, plan guard middleware, free tier limit, pricing page</td><td>Payments working, free/premium gates active</td></tr>
+        <tr><td><span class="badge badge-muted">Week 6</span></td><td>Landing page, email notifications, PDF report, bug fixes, deploy to Vercel + Render</td><td>Live on the internet, portfolio-ready</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+</div>
+
+<!-- ═══════════════════ JS TABS ═══════════════════ -->
+<script>
+  function showTab(name) {
+    document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+    document.getElementById('tab-' + name).classList.add('active');
+    event.currentTarget.classList.add('active');
+  }
+</script>
+
+</body>
+</html>

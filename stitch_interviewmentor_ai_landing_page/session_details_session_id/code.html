@@ -1,0 +1,365 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Session Details — InterviewMentor AI</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#7C3AED',
+        'on-primary': '#FFFFFF',
+        'primary-soft': '#A476FF',
+        'primary-container': '#3F008E',
+        'on-primary-container': '#EADDFF',
+        'accent': '#06B6D4',
+        'on-accent': '#001F26',
+        'accent-soft': '#4CD7F6',
+        'accent-container': '#003640',
+        'on-accent-container': '#D8F6FF',
+        'success': '#10B981',
+        'on-success': '#002113',
+        'success-container': '#003824',
+        'on-success-container': '#6FFBBE',
+        'warning': '#F59E0B',
+        'on-warning': '#2A1700',
+        'warning-container': '#472A00',
+        'on-warning-container': '#FFDDB8',
+        'surface': '#0F172A',
+        'on-surface': '#F8FAFC',
+        'surface-container-low': '#131B2E',
+        'surface-container': '#1E293B',
+        'surface-container-high': '#283044',
+        'on-surface-variant': '#A3ABC4',
+        'outline': '#565E74',
+        'outline-variant': '#283044',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '80px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['56px', { lineHeight: '64px', letterSpacing: '-1.5px', fontWeight: '800' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.75px', fontWeight: '800' }],
+        'headline-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'headline-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-md': ['24px', { lineHeight: '32px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'title-lg': ['20px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['18px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['15px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.25px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '250ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    .cta-glow {
+      box-shadow: 0 0 24px rgba(124, 58, 237, 0.4), 0 8px 18px rgba(15, 23, 42, 0.45);
+    }
+    .cta-glow:hover {
+      box-shadow: 0 0 32px rgba(124, 58, 237, 0.6), 0 10px 22px rgba(15, 23, 42, 0.55);
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased selection:bg-primary selection:text-on-primary">
+  <div class="min-h-[1024px] flex flex-col lg:flex-row bg-surface text-on-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Mobile Header -->
+    <header class="lg:hidden sticky top-0 z-40 bg-surface-container-low/95 backdrop-blur-md border-b border-outline-variant/70 px-gutter-md h-16 flex items-center justify-between gap-gutter-md">
+      <a href="../landing-page/InterviewMentorLanding.html" class="flex items-center gap-gutter-sm">
+        <div class="w-8 h-8 rounded-md bg-primary text-on-primary flex items-center justify-center cta-glow">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">psychology</span>
+        </div>
+        <span class="font-headline text-title-md text-on-surface" data-design-text-token="title-md">InterviewMentor AI</span>
+      </a>
+      <button type="button" id="mobile-menu-open" aria-label="Open navigation menu" class="w-10 h-10 rounded-md bg-surface-container border border-outline-variant/70 flex items-center justify-center text-on-surface hover:border-primary">
+        <span class="material-symbols-outlined text-title-lg" aria-hidden="true">menu</span>
+      </button>
+    </header>
+
+    <div id="sidebar-backdrop" class="hidden fixed inset-0 z-40 bg-surface/80 backdrop-blur-sm lg:hidden"></div>
+
+    <!-- Shared Left Sidebar -->
+    <aside id="app-sidebar" class="hidden lg:flex fixed lg:sticky top-0 left-0 z-50 w-64 min-h-[1024px] shrink-0 bg-surface-container-low border-r border-outline-variant/70 flex-col justify-between p-gutter-lg" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex flex-col gap-gutter-xl">
+        <div class="flex items-center justify-between gap-gutter-sm">
+          <a href="../landing-page/InterviewMentorLanding.html" class="flex items-center gap-gutter-sm">
+            <div class="w-9 h-9 rounded-md bg-primary text-on-primary flex items-center justify-center cta-glow shrink-0">
+              <span class="material-symbols-outlined text-title-lg" aria-hidden="true">psychology</span>
+            </div>
+            <span class="font-headline text-title-md text-on-surface" data-design-text-token="title-md">InterviewMentor AI</span>
+          </a>
+          <button type="button" id="mobile-menu-close" aria-label="Close navigation menu" class="lg:hidden p-1.5 rounded-md text-on-surface-variant hover:text-on-surface">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">close</span>
+          </button>
+        </div>
+
+        <nav aria-label="Dashboard navigation" class="flex flex-col gap-gutter-xs">
+          <a href="Dashboard.html" class="flex items-center gap-gutter-sm px-gutter-md py-3 rounded-md text-on-surface-variant hover:text-on-surface hover:bg-surface-container/70 border border-transparent font-label text-label-lg transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">dashboard</span>
+            <span data-design-text-token="label-lg">Dashboard</span>
+          </a>
+          <a href="Dashboard.html#start-interview" class="flex items-center gap-gutter-sm px-gutter-md py-3 rounded-md text-on-surface-variant hover:text-on-surface hover:bg-surface-container/70 border border-transparent font-label text-label-lg transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">mic</span>
+            <span data-design-text-token="label-lg">New Interview</span>
+          </a>
+          <a href="MySessions.html" aria-current="page" class="flex items-center gap-gutter-sm px-gutter-md py-3 rounded-md bg-primary-container/70 text-on-primary-container border border-primary/50 font-label text-label-lg transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">history</span>
+            <span data-design-text-token="label-lg">My Sessions</span>
+          </a>
+          <a href="Profile.html" class="flex items-center gap-gutter-sm px-gutter-md py-3 rounded-md text-on-surface-variant hover:text-on-surface hover:bg-surface-container/70 border border-transparent font-label text-label-lg transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">person</span>
+            <span data-design-text-token="label-lg">Profile</span>
+          </a>
+          <a href="Upgrade.html" class="flex items-center gap-gutter-sm px-gutter-md py-3 rounded-md text-accent-soft hover:text-accent hover:bg-surface-container/70 border border-transparent font-label text-label-lg transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">workspace_premium</span>
+            <span data-design-text-token="label-lg">Upgrade to Premium</span>
+          </a>
+        </nav>
+      </div>
+
+      <div class="pt-gutter-lg border-t border-outline-variant/60 flex flex-col gap-gutter-md">
+        <div class="flex items-center gap-gutter-sm">
+          <div class="w-10 h-10 shrink-0 rounded-full bg-primary-container text-on-primary-container flex items-center justify-center font-label text-label-lg">AS</div>
+          <div class="flex flex-col min-w-0">
+            <span class="font-label text-label-lg text-on-surface truncate" data-design-text-token="label-lg">Aarav Sharma</span>
+            <span class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Free Plan</span>
+          </div>
+        </div>
+        <a href="../auth/Login.html" class="flex items-center gap-gutter-sm px-gutter-md py-2.5 rounded-md text-on-surface-variant hover:text-on-surface hover:bg-surface-container/70 font-label text-label-lg transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">logout</span>
+          <span data-design-text-token="label-lg">Log out</span>
+        </a>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="flex-1 min-w-0 px-gutter-md sm:px-gutter-lg lg:px-gutter-xl py-gutter-xl">
+      <div class="max-w-5xl mx-auto flex flex-col gap-gutter-xl">
+        <!-- Contextual Back Header -->
+        <div class="flex flex-col gap-gutter-md">
+          <a href="MySessions.html" class="inline-flex items-center gap-gutter-xs font-label text-label-lg text-accent-soft hover:text-accent w-fit transition-colors duration-state-change ease-state-change" data-design-text-token="label-lg">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_back</span>
+            <span>Back to My Sessions</span>
+          </a>
+
+          <header class="flex flex-col md:flex-row md:items-center justify-between gap-gutter-md pb-gutter-lg border-b border-outline-variant/60">
+            <div class="flex flex-col gap-gutter-xs">
+              <div class="flex flex-wrap items-center gap-gutter-sm">
+                <h1 class="font-headline text-headline-lg-mobile sm:text-headline-lg text-on-surface" data-design-text-token="headline-lg">Frontend Developer</h1>
+                <span class="px-3 py-1 rounded-full bg-accent-container text-on-accent-container font-label text-label-sm" data-design-text-token="label-sm">Medium</span>
+              </div>
+              <p class="font-body text-body-md text-on-surface-variant tabular-nums" data-design-text-token="body-md">Completed on Dec 01, 2025 · 3 Questions</p>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-gutter-sm">
+              <a href="Upgrade.html" class="inline-flex items-center justify-center gap-gutter-sm px-5 py-3 rounded-md bg-surface-container border border-outline-variant text-on-surface hover:border-primary font-label text-label-lg transition-colors duration-state-change ease-state-change">
+                <span class="material-symbols-outlined text-title-md text-accent-soft" aria-hidden="true">picture_as_pdf</span>
+                <span data-design-text-token="label-lg">PDF Report</span>
+                <span class="px-2 py-0.5 rounded-full bg-primary-container text-on-primary-container font-label text-label-sm" data-design-text-token="label-sm">Premium</span>
+              </a>
+              <a href="Dashboard.html#start-interview" class="inline-flex items-center justify-center gap-gutter-sm px-5 py-3 rounded-md bg-primary text-on-primary hover:bg-primary-soft active:scale-95 transition-all duration-state-change ease-state-change cta-glow font-label text-label-lg">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">replay</span>
+                <span data-design-text-token="label-lg">Retake Interview</span>
+              </a>
+            </div>
+          </header>
+        </div>
+
+        <!-- Overall Score & Grade Summary -->
+        <section aria-label="Session score summary" class="grid grid-cols-1 md:grid-cols-3 gap-gutter-md items-stretch">
+          <article class="rounded-xl bg-surface-container/85 backdrop-blur-md border border-outline-variant/70 p-gutter-lg flex items-center justify-between gap-gutter-md">
+            <div class="flex flex-col gap-gutter-xs">
+              <span class="font-label text-label-lg text-on-surface-variant" data-design-text-token="label-lg">Overall Score</span>
+              <div class="flex items-baseline gap-gutter-xs">
+                <span class="font-display text-headline-lg-mobile sm:text-headline-lg text-success tabular-nums" data-design-text-token="headline-lg">88</span>
+                <span class="font-body text-body-md text-on-surface-variant tabular-nums" data-design-text-token="body-md">/ 100</span>
+              </div>
+            </div>
+            <div class="w-14 h-14 rounded-xl bg-success-container text-on-success-container flex items-center justify-center font-headline text-headline-md" data-design-text-token="headline-md">A</div>
+          </article>
+
+          <article class="rounded-xl bg-surface-container/85 backdrop-blur-md border border-outline-variant/70 p-gutter-lg flex flex-col justify-between gap-gutter-sm">
+            <span class="font-label text-label-lg text-on-surface-variant" data-design-text-token="label-lg">Grade &amp; Standing</span>
+            <div class="flex items-center justify-between gap-gutter-sm">
+              <span class="font-headline text-title-md text-on-surface" data-design-text-token="title-md">Strong Performance</span>
+              <span class="px-3 py-1 rounded-full bg-success-container text-on-success-container font-label text-label-sm shrink-0 whitespace-nowrap" data-design-text-token="label-sm">Grade A</span>
+            </div>
+          </article>
+
+          <article class="rounded-xl bg-surface-container/85 backdrop-blur-md border border-outline-variant/70 p-gutter-lg flex flex-col justify-between gap-gutter-sm">
+            <span class="font-label text-label-lg text-on-surface-variant" data-design-text-token="label-lg">Interview Track</span>
+            <div class="flex items-center justify-between">
+              <span class="font-headline text-title-lg text-on-surface" data-design-text-token="title-lg">Frontend Developer</span>
+              <span class="font-label text-label-sm text-accent-soft" data-design-text-token="label-sm">Medium</span>
+            </div>
+          </article>
+        </section>
+
+        <!-- Question-by-Question Review -->
+        <section aria-label="Question by question review" class="flex flex-col gap-gutter-lg">
+          <h2 class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Question-by-Question Review</h2>
+
+          <!-- Question 1 -->
+          <article class="rounded-xl bg-surface-container/80 backdrop-blur-md border border-outline-variant/70 p-gutter-lg flex flex-col gap-gutter-md">
+            <header class="flex flex-wrap items-center justify-between gap-gutter-sm pb-gutter-sm border-b border-outline-variant/60">
+              <div class="flex items-center gap-gutter-sm">
+                <span class="px-3 py-1 rounded-full bg-primary-container text-on-primary-container font-label text-label-sm tabular-nums" data-design-text-token="label-sm">Question 1</span>
+                <h3 class="font-headline text-title-lg text-on-surface" data-design-text-token="title-lg">How would you optimize re-renders in a large React dashboard?</h3>
+              </div>
+              <span class="px-3 py-1 rounded-full bg-success-container text-on-success-container font-label text-label-sm tabular-nums" data-design-text-token="label-sm">Score: 92 / 100</span>
+            </header>
+
+            <div class="rounded-lg bg-surface-container-low/90 border border-outline-variant/60 p-gutter-md flex flex-col gap-gutter-xs">
+              <span class="font-label text-label-sm text-accent-soft uppercase tracking-wider" data-design-text-token="label-sm">Your Answer</span>
+              <p class="font-body text-body-md text-on-surface" data-design-text-token="body-md">&#34;First, I profile the component tree with React DevTools, colocate state closer to leaf nodes, and wrap expensive chart widgets with React.memo and useMemo so unrelated state updates do not trigger full tree re-renders.&#34;</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-gutter-md">
+              <div class="rounded-lg bg-surface-container-low/70 border border-outline-variant/50 p-gutter-md flex flex-col gap-gutter-xs">
+                <span class="font-label text-label-sm text-success uppercase tracking-wider" data-design-text-token="label-sm">Strengths</span>
+                <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Clear, structured explanation starting with profiling before optimization, and strong emphasis on state colocation.</p>
+              </div>
+              <div class="rounded-lg bg-surface-container-low/70 border border-outline-variant/50 p-gutter-md flex flex-col gap-gutter-xs">
+                <span class="font-label text-label-sm text-warning uppercase tracking-wider" data-design-text-token="label-sm">Areas for Improvement</span>
+                <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Mention list virtualization for large data tables and splitting context providers by update frequency.</p>
+              </div>
+            </div>
+          </article>
+
+          <!-- Question 2 -->
+          <article class="rounded-xl bg-surface-container/80 backdrop-blur-md border border-outline-variant/70 p-gutter-lg flex flex-col gap-gutter-md">
+            <header class="flex flex-wrap items-center justify-between gap-gutter-sm pb-gutter-sm border-b border-outline-variant/60">
+              <div class="flex items-center gap-gutter-sm">
+                <span class="px-3 py-1 rounded-full bg-primary-container text-on-primary-container font-label text-label-sm tabular-nums" data-design-text-token="label-sm">Question 2</span>
+                <h3 class="font-headline text-title-lg text-on-surface" data-design-text-token="title-lg">Explain how browser event delegation works and when to use it.</h3>
+              </div>
+              <span class="px-3 py-1 rounded-full bg-accent-container text-on-accent-container font-label text-label-sm tabular-nums" data-design-text-token="label-sm">Score: 86 / 100</span>
+            </header>
+
+            <div class="rounded-lg bg-surface-container-low/90 border border-outline-variant/60 p-gutter-md flex flex-col gap-gutter-xs">
+              <span class="font-label text-label-sm text-accent-soft uppercase tracking-wider" data-design-text-token="label-sm">Your Answer</span>
+              <p class="font-body text-body-md text-on-surface" data-design-text-token="body-md">&#34;Event delegation attaches a single listener to a parent container and relies on event bubbling to inspect event.target, which reduces memory overhead when rendering dynamic lists.&#34;</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-gutter-md">
+              <div class="rounded-lg bg-surface-container-low/70 border border-outline-variant/50 p-gutter-md flex flex-col gap-gutter-xs">
+                <span class="font-label text-label-sm text-success uppercase tracking-wider" data-design-text-token="label-sm">Strengths</span>
+                <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Accurate explanation of bubbling and practical memory benefits for dynamic DOM lists.</p>
+              </div>
+              <div class="rounded-lg bg-surface-container-low/70 border border-outline-variant/50 p-gutter-md flex flex-col gap-gutter-xs">
+                <span class="font-label text-label-sm text-warning uppercase tracking-wider" data-design-text-token="label-sm">Areas for Improvement</span>
+                <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Note the difference between event.target and event.currentTarget, and mention using element.closest() for nested elements.</p>
+              </div>
+            </div>
+          </article>
+
+          <!-- Question 3 -->
+          <article class="rounded-xl bg-surface-container/80 backdrop-blur-md border border-outline-variant/70 p-gutter-lg flex flex-col gap-gutter-md">
+            <header class="flex flex-wrap items-center justify-between gap-gutter-sm pb-gutter-sm border-b border-outline-variant/60">
+              <div class="flex items-center gap-gutter-sm">
+                <span class="px-3 py-1 rounded-full bg-primary-container text-on-primary-container font-label text-label-sm tabular-nums" data-design-text-token="label-sm">Question 3</span>
+                <h3 class="font-headline text-title-lg text-on-surface" data-design-text-token="title-lg">How do you ensure accessible keyboard navigation in custom modals?</h3>
+              </div>
+              <span class="px-3 py-1 rounded-full bg-accent-container text-on-accent-container font-label text-label-sm tabular-nums" data-design-text-token="label-sm">Score: 86 / 100</span>
+            </header>
+
+            <div class="rounded-lg bg-surface-container-low/90 border border-outline-variant/60 p-gutter-md flex flex-col gap-gutter-xs">
+              <span class="font-label text-label-sm text-accent-soft uppercase tracking-wider" data-design-text-token="label-sm">Your Answer</span>
+              <p class="font-body text-body-md text-on-surface" data-design-text-token="body-md">&#34;I trap focus inside the dialog, support Escape to close, set role=&#39;dialog&#39; with aria-modal=&#39;true&#39;, and return focus to the trigger button when closed.&#34;</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-gutter-md">
+              <div class="rounded-lg bg-surface-container-low/70 border border-outline-variant/50 p-gutter-md flex flex-col gap-gutter-xs">
+                <span class="font-label text-label-sm text-success uppercase tracking-wider" data-design-text-token="label-sm">Strengths</span>
+                <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Covered focus trapping, Escape key handling, ARIA attributes, and focus restoration concisely.</p>
+              </div>
+              <div class="rounded-lg bg-surface-container-low/70 border border-outline-variant/50 p-gutter-md flex flex-col gap-gutter-xs">
+                <span class="font-label text-label-sm text-warning uppercase tracking-wider" data-design-text-token="label-sm">Areas for Improvement</span>
+                <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Mention aria-labelledby for connecting the modal heading to screen readers.</p>
+              </div>
+            </div>
+          </article>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      var openBtn = document.getElementById('mobile-menu-open');
+      var closeBtn = document.getElementById('mobile-menu-close');
+      var sidebar = document.getElementById('app-sidebar');
+      var backdrop = document.getElementById('sidebar-backdrop');
+      if (openBtn && sidebar && backdrop) {
+        openBtn.addEventListener('click', function () {
+          sidebar.classList.remove('hidden');
+          sidebar.classList.add('flex');
+          backdrop.classList.remove('hidden');
+        });
+      }
+      function closeMenu() {
+        if (!sidebar || !backdrop) return;
+        sidebar.classList.add('hidden');
+        sidebar.classList.remove('flex');
+        backdrop.classList.add('hidden');
+      }
+      if (closeBtn) closeBtn.addEventListener('click', closeMenu);
+      if (backdrop) backdrop.addEventListener('click', closeMenu);
+    })();
+  </script>
+
+
+</body></html>

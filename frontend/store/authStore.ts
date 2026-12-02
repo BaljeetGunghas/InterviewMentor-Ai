@@ -10,6 +10,7 @@ interface User {
   sessionsUsed: number;
   sessionsLimit: number;
   avatar?: string;
+  isVerified?: boolean;
 }
 
 interface AuthState {

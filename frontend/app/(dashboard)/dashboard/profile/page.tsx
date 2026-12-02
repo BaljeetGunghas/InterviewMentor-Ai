@@ -1,7 +1,7 @@
 "use client";
 
-import { useRef, useState } from "react";
-import { Camera, Crown, Loader2, Save, Shield, Trophy, Video } from "lucide-react";
+import { useRef, useState, useEffect } from "react";
+import { Camera, CheckCircle2, Crown, Loader2, Mail, Save, Shield, Trophy, Video } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { InputField } from "@/components/auth/InputField";
@@ -22,6 +22,9 @@ export default function ProfilePage() {
   const [avatarPreview, setAvatarPreview] = useState<string | null>(null);
   const [avatarFile, setAvatarFile]       = useState<File | null>(null);
   const [avatarUploading, setAvatarUploading] = useState(false);
+  const [resendSent, setResendSent]   = useState(false);
+  const [resending, setResending]     = useState(false);
+  const [resendError, setResendError] = useState("");
 
   const [curPwd, setCurPwd]       = useState("");
   const [newPwd, setNewPwd]       = useState("");
@@ -30,6 +33,17 @@ export default function ProfilePage() {
   const [pwdSaving, setPwdSaving] = useState(false);
   const [pwdSaved, setPwdSaved]   = useState(false);
 
+  // Reset all transient state when user switches
+  useEffect(() => {
+    setResendSent(false);
+    setResendError("");
+    setSaved(false);
+    setPwdSaved(false);
+    setPwdError("");
+    setAvatarFile(null);
+    setAvatarPreview(null);
+  }, [user?._id]);
+
   const token = () => JSON.parse(localStorage.getItem("im-auth") || "{}").state?.token;
 
   const handleAvatarChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -37,6 +51,20 @@ export default function ProfilePage() {
     if (!file) return;
     setAvatarFile(file);
     setAvatarPreview(URL.createObjectURL(file));
+  };
+
+  const resendVerification = async () => {
+    setResending(true);
+    setResendError("");
+    try {
+      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/auth/resend-verification`, {
+        method: "POST",
+        headers: { Authorization: `Bearer ${token()}` },
+      });
+      const data = await res.json();
+      if (!res.ok) { setResendError(data.message || "Failed to send email"); return; }
+      setResendSent(true);
+    } finally { setResending(false); }
   };
 
   const uploadAvatar = async () => {
@@ -97,6 +125,30 @@ export default function ProfilePage() {
         <p className="text-slate-400 mt-1 text-sm">Manage your account details and preferences.</p>
       </div>
 
+      {/* Email verification banner */}
+      {!user?.isVerified && (
+        <div className="rounded-2xl bg-amber-950/40 border border-amber-700/50 px-5 py-4 flex flex-col gap-3">
+          <div className="flex flex-col sm:flex-row sm:items-center gap-3">
+            <div className="flex items-center gap-3 flex-1 min-w-0">
+              <Mail className="w-5 h-5 text-[#F59E0B] shrink-0" />
+              <div>
+                <p className="text-sm font-semibold text-amber-300">Verify your email address</p>
+                <p className="text-xs text-amber-500/80 mt-0.5">Check your inbox for a verification link. Some features are limited until verified.</p>
+              </div>
+            </div>
+            <button onClick={resendVerification} disabled={resending || resendSent}
+              className="shrink-0 self-start sm:self-auto inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-600/40 text-amber-300 text-sm font-semibold transition-all disabled:opacity-60">
+              {resending ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Mail className="w-3.5 h-3.5" />}
+              {resendSent ? "Email Sent!" : resending ? "Sending…" : "Resend Email"}
+            </button>
+          </div>
+          {resendError && (
+            <p className="text-xs text-red-400 bg-red-500/10 border border-red-500/20 rounded-lg px-3 py-2 leading-relaxed">
+              {resendError}
+            </p>
+          )}
+        </div>
+      )}
       {/* Avatar banner */}
       <div className="rounded-2xl bg-[#1E293B] border border-slate-700/80 p-6 flex flex-col sm:flex-row items-start sm:items-center gap-5">
         {/* Avatar */}
@@ -116,7 +168,14 @@ export default function ProfilePage() {
         </div>
 
         <div className="flex-1 min-w-0">
-          <div className="text-lg font-semibold text-slate-100">{user?.name}</div>
+          <div className="flex items-center gap-2">
+            <span className="text-lg font-semibold text-slate-100">{user?.name}</span>
+            {user?.isVerified && (
+              <span title="Email verified" className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 text-xs font-medium">
+                <CheckCircle2 className="w-3 h-3" /> Verified
+              </span>
+            )}
+          </div>
           <div className="text-sm text-slate-400">{user?.email}</div>
           <div className={`mt-1 inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold border
             ${user?.plan === "premium" ? "bg-[#7C3AED]/20 border-[#7C3AED]/40 text-[#A476FF]" : "bg-slate-800 border-slate-700 text-slate-400"}`}>
@@ -232,6 +291,7 @@ export default function ProfilePage() {
             {[
               { label: "Member since",   value: "Dec 2026" },
               { label: "Account type",   value: user?.plan === "premium" ? "Premium" : "Free" },
+              { label: "Email status",   value: user?.isVerified ? "✓ Verified" : "⚠ Unverified" },
               { label: "Preferred role", value: ROLES.find(r => r.value === role)?.label ?? "Full Stack" },
             ].map(({ label, value }) => (
               <div key={label} className="flex items-center justify-between py-2 border-b border-slate-800 last:border-0">

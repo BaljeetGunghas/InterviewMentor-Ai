@@ -1,0 +1,431 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Interview Sessions — InterviewMentor AI</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#7C3AED',
+        'on-primary': '#FFFFFF',
+        'primary-soft': '#A476FF',
+        'primary-container': '#3F008E',
+        'on-primary-container': '#EADDFF',
+        'accent': '#06B6D4',
+        'on-accent': '#001F26',
+        'accent-soft': '#4CD7F6',
+        'accent-container': '#003640',
+        'on-accent-container': '#D8F6FF',
+        'success': '#10B981',
+        'on-success': '#002113',
+        'success-container': '#003824',
+        'on-success-container': '#6FFBBE',
+        'warning': '#F59E0B',
+        'on-warning': '#2A1700',
+        'warning-container': '#472A00',
+        'on-warning-container': '#FFDDB8',
+        'surface': '#0F172A',
+        'on-surface': '#F8FAFC',
+        'surface-container-low': '#131B2E',
+        'surface-container': '#1E293B',
+        'surface-container-high': '#283044',
+        'on-surface-variant': '#A3ABC4',
+        'outline': '#565E74',
+        'outline-variant': '#283044',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '80px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['56px', { lineHeight: '64px', letterSpacing: '-1.5px', fontWeight: '800' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.75px', fontWeight: '800' }],
+        'headline-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'headline-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-md': ['24px', { lineHeight: '32px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'title-lg': ['20px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['18px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['15px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.25px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '250ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    .cta-glow {
+      box-shadow: 0 0 24px rgba(124, 58, 237, 0.4), 0 8px 18px rgba(15, 23, 42, 0.45);
+    }
+    .cta-glow:hover {
+      box-shadow: 0 0 32px rgba(124, 58, 237, 0.6), 0 10px 22px rgba(15, 23, 42, 0.55);
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased selection:bg-primary selection:text-on-primary">
+  <div class="min-h-[1024px] flex flex-col lg:flex-row bg-surface text-on-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Mobile Header -->
+    <header class="lg:hidden sticky top-0 z-40 bg-surface-container-low/95 backdrop-blur-md border-b border-outline-variant/70 px-gutter-md h-16 flex items-center justify-between gap-gutter-md">
+      <a href="../landing-page/InterviewMentorLanding.html" class="flex items-center gap-gutter-sm">
+        <div class="w-8 h-8 rounded-md bg-primary text-on-primary flex items-center justify-center cta-glow">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">psychology</span>
+        </div>
+        <span class="font-headline text-title-md text-on-surface" data-design-text-token="title-md">InterviewMentor AI</span>
+      </a>
+      <button type="button" id="mobile-menu-open" aria-label="Open navigation menu" class="w-10 h-10 rounded-md bg-surface-container border border-outline-variant/70 flex items-center justify-center text-on-surface hover:border-primary transition-colors duration-state-change ease-state-change">
+        <span class="material-symbols-outlined text-title-lg" aria-hidden="true">menu</span>
+      </button>
+    </header>
+
+    <!-- Mobile Backdrop -->
+    <div id="sidebar-backdrop" class="hidden fixed inset-0 z-40 bg-surface/80 backdrop-blur-sm lg:hidden"></div>
+
+    <!-- Shared Left Sidebar -->
+    <aside id="app-sidebar" class="hidden lg:flex fixed lg:sticky top-0 left-0 z-50 w-64 min-h-[1024px] shrink-0 bg-surface-container-low border-r border-outline-variant/70 flex-col justify-between p-gutter-lg" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex flex-col gap-gutter-xl">
+        <!-- Brand -->
+        <div class="flex items-center justify-between gap-gutter-sm">
+          <a href="../landing-page/InterviewMentorLanding.html" class="flex items-center gap-gutter-sm">
+            <div class="w-9 h-9 rounded-md bg-primary text-on-primary flex items-center justify-center cta-glow shrink-0">
+              <span class="material-symbols-outlined text-title-lg" aria-hidden="true">psychology</span>
+            </div>
+            <span class="font-headline text-title-md text-on-surface" data-design-text-token="title-md">InterviewMentor AI</span>
+          </a>
+          <button type="button" id="mobile-menu-close" aria-label="Close navigation menu" class="lg:hidden p-1.5 rounded-md text-on-surface-variant hover:text-on-surface">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">close</span>
+          </button>
+        </div>
+
+        <!-- Navigation -->
+        <nav aria-label="Dashboard navigation" class="flex flex-col gap-gutter-xs">
+          <a href="Dashboard.html" class="flex items-center gap-gutter-sm px-gutter-md py-3 rounded-md text-on-surface-variant hover:text-on-surface hover:bg-surface-container/70 border border-transparent font-label text-label-lg transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">dashboard</span>
+            <span data-design-text-token="label-lg">Dashboard</span>
+          </a>
+          <a href="Dashboard.html#start-interview" class="flex items-center gap-gutter-sm px-gutter-md py-3 rounded-md text-on-surface-variant hover:text-on-surface hover:bg-surface-container/70 border border-transparent font-label text-label-lg transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">mic</span>
+            <span data-design-text-token="label-lg">New Interview</span>
+          </a>
+          <a href="MySessions.html" aria-current="page" class="flex items-center gap-gutter-sm px-gutter-md py-3 rounded-md bg-primary-container/70 text-on-primary-container border border-primary/50 font-label text-label-lg transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">history</span>
+            <span data-design-text-token="label-lg">My Sessions</span>
+          </a>
+          <a href="Profile.html" class="flex items-center gap-gutter-sm px-gutter-md py-3 rounded-md text-on-surface-variant hover:text-on-surface hover:bg-surface-container/70 border border-transparent font-label text-label-lg transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">person</span>
+            <span data-design-text-token="label-lg">Profile</span>
+          </a>
+          <a href="Upgrade.html" class="flex items-center gap-gutter-sm px-gutter-md py-3 rounded-md text-accent-soft hover:text-accent hover:bg-surface-container/70 border border-transparent font-label text-label-lg transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">workspace_premium</span>
+            <span data-design-text-token="label-lg">Upgrade to Premium</span>
+          </a>
+        </nav>
+      </div>
+
+      <!-- Bottom User & Logout -->
+      <div class="pt-gutter-lg border-t border-outline-variant/60 flex flex-col gap-gutter-md">
+        <div class="flex items-center gap-gutter-sm">
+          <div class="w-10 h-10 shrink-0 rounded-full bg-primary-container text-on-primary-container flex items-center justify-center font-label text-label-lg">AS</div>
+          <div class="flex flex-col min-w-0">
+            <span class="font-label text-label-lg text-on-surface truncate" data-design-text-token="label-lg">Aarav Sharma</span>
+            <span class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Free Plan</span>
+          </div>
+        </div>
+        <a href="../auth/Login.html" class="flex items-center gap-gutter-sm px-gutter-md py-2.5 rounded-md text-on-surface-variant hover:text-on-surface hover:bg-surface-container/70 font-label text-label-lg transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">logout</span>
+          <span data-design-text-token="label-lg">Log out</span>
+        </a>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="flex-1 min-w-0 px-gutter-md sm:px-gutter-lg lg:px-gutter-xl py-gutter-xl">
+      <div class="max-w-6xl mx-auto flex flex-col gap-gutter-lg">
+        <!-- Header -->
+        <header class="flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-md pb-gutter-lg border-b border-outline-variant/60">
+          <div class="flex flex-col gap-gutter-xs">
+            <h1 class="font-headline text-headline-lg-mobile sm:text-headline-lg text-on-surface" data-design-text-token="headline-lg">My Interview Sessions</h1>
+            <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Search, filter, and review your past mock interviews.</p>
+          </div>
+          <div class="flex items-center gap-gutter-sm">
+            <button type="button" id="toggle-empty-preview" class="inline-flex items-center justify-center gap-gutter-xs px-4 py-2.5 rounded-md bg-surface-container border border-outline-variant text-on-surface-variant hover:text-on-surface hover:border-accent font-label text-label-lg transition-colors duration-state-change ease-state-change">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">inbox</span>
+              <span data-design-text-token="label-lg">Preview Empty State</span>
+            </button>
+            <a href="Dashboard.html#start-interview" class="inline-flex items-center justify-center gap-gutter-sm px-5 py-2.5 rounded-md bg-primary text-on-primary font-label hover:bg-primary-soft active:scale-95 transition-all duration-state-change ease-state-change cta-glow shrink-0">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">add</span>
+              <span class="font-label text-label-lg" data-design-text-token="label-lg">New Interview</span>
+            </a>
+          </div>
+        </header>
+
+        <!-- Search & Filters -->
+        <section aria-label="Filter interview sessions" class="rounded-xl bg-surface-container/80 backdrop-blur-md border border-outline-variant/70 p-gutter-md grid grid-cols-1 md:grid-cols-12 gap-gutter-md">
+          <div class="md:col-span-5 relative">
+            <span class="material-symbols-outlined text-on-surface-variant text-title-md absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true">search</span>
+            <input id="session-search" type="search" placeholder="Search by role or topic..." aria-label="Search sessions" class="w-full rounded-md bg-surface-container-low border border-outline-variant pl-10 pr-4 py-2.5 font-body text-body-md text-on-surface placeholder:text-on-surface-variant/60 focus:border-primary focus:ring-2 focus:ring-primary/30 focus:outline-none transition-colors duration-state-change ease-state-change">
+          </div>
+          <div class="md:col-span-3">
+            <select id="filter-role" aria-label="Filter by role" class="w-full rounded-md bg-surface-container-low border border-outline-variant px-3.5 py-2.5 font-body text-body-md text-on-surface focus:border-primary focus:ring-2 focus:ring-primary/30 focus:outline-none">
+              <option value="all">All Roles</option>
+              <option value="Frontend Developer">Frontend Developer</option>
+              <option value="Backend Developer">Backend Developer</option>
+              <option value="Full Stack Developer">Full Stack Developer</option>
+              <option value="System Design">System Design</option>
+              <option value="HR &amp; Behavioral">HR &amp; Behavioral</option>
+            </select>
+          </div>
+          <div class="md:col-span-2">
+            <select id="filter-difficulty" aria-label="Filter by difficulty" class="w-full rounded-md bg-surface-container-low border border-outline-variant px-3.5 py-2.5 font-body text-body-md text-on-surface focus:border-primary focus:ring-2 focus:ring-primary/30 focus:outline-none">
+              <option value="all">All Levels</option>
+              <option value="Easy">Easy</option>
+              <option value="Medium">Medium</option>
+              <option value="Hard">Hard</option>
+            </select>
+          </div>
+          <div class="md:col-span-2">
+            <select id="filter-date" aria-label="Filter by date" class="w-full rounded-md bg-surface-container-low border border-outline-variant px-3.5 py-2.5 font-body text-body-md text-on-surface focus:border-primary focus:ring-2 focus:ring-primary/30 focus:outline-none">
+              <option value="all">All Dates</option>
+              <option value="7d">Last 7 Days</option>
+              <option value="30d">Last 30 Days</option>
+            </select>
+          </div>
+        </section>
+
+        <!-- Sessions Table -->
+        <section id="sessions-table-card" class="rounded-xl bg-surface-container/80 backdrop-blur-md border border-outline-variant/70 p-gutter-lg flex flex-col gap-gutter-md">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="border-b border-outline-variant/70">
+                  <th class="py-3 pr-4 whitespace-nowrap font-label text-label-sm text-on-surface-variant uppercase tracking-wider" data-design-text-token="label-sm">Interview Role</th>
+                  <th class="py-3 px-4 whitespace-nowrap font-label text-label-sm text-on-surface-variant uppercase tracking-wider" data-design-text-token="label-sm">Date</th>
+                  <th class="py-3 px-4 whitespace-nowrap font-label text-label-sm text-on-surface-variant uppercase tracking-wider" data-design-text-token="label-sm">Difficulty</th>
+                  <th class="py-3 px-4 whitespace-nowrap font-label text-label-sm text-on-surface-variant uppercase tracking-wider" data-design-text-token="label-sm">Score</th>
+                  <th class="py-3 px-4 whitespace-nowrap font-label text-label-sm text-on-surface-variant uppercase tracking-wider" data-design-text-token="label-sm">Status</th>
+                  <th class="py-3 pl-4 whitespace-nowrap text-right font-label text-label-sm text-on-surface-variant uppercase tracking-wider" data-design-text-token="label-sm">Action</th>
+                </tr>
+              </thead>
+              <tbody id="sessions-tbody" class="divide-y divide-outline-variant/50">
+                <tr data-role="Frontend Developer" data-difficulty="Medium" data-date="7d" class="hover:bg-surface-container-high/40 transition-colors duration-state-change ease-state-change">
+                  <td class="py-4 pr-4 whitespace-nowrap font-label text-label-lg text-on-surface" data-design-text-token="label-lg">Frontend Developer</td>
+                  <td class="py-4 px-4 whitespace-nowrap font-body text-body-sm text-on-surface-variant tabular-nums" data-design-text-token="body-sm">Dec 01, 2025</td>
+                  <td class="py-4 px-4 whitespace-nowrap font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Medium</td>
+                  <td class="py-4 px-4 whitespace-nowrap font-label text-label-lg text-success tabular-nums" data-design-text-token="label-lg">88 / 100</td>
+                  <td class="py-4 px-4 whitespace-nowrap">
+                    <span class="inline-flex items-center px-2.5 py-1 rounded-full bg-success-container text-on-success-container font-label text-label-sm" data-design-text-token="label-sm">Completed</span>
+                  </td>
+                  <td class="py-4 pl-4 whitespace-nowrap text-right">
+                    <a href="SessionDetails.html" class="font-label text-label-lg text-accent-soft hover:text-accent transition-colors duration-state-change ease-state-change" data-design-text-token="label-lg">View Details</a>
+                  </td>
+                </tr>
+                <tr data-role="System Design" data-difficulty="Hard" data-date="7d" class="hover:bg-surface-container-high/40 transition-colors duration-state-change ease-state-change">
+                  <td class="py-4 pr-4 whitespace-nowrap font-label text-label-lg text-on-surface" data-design-text-token="label-lg">System Design</td>
+                  <td class="py-4 px-4 whitespace-nowrap font-body text-body-sm text-on-surface-variant tabular-nums" data-design-text-token="body-sm">Nov 28, 2025</td>
+                  <td class="py-4 px-4 whitespace-nowrap font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Hard</td>
+                  <td class="py-4 px-4 whitespace-nowrap font-label text-label-lg text-accent-soft tabular-nums" data-design-text-token="label-lg">86 / 100</td>
+                  <td class="py-4 px-4 whitespace-nowrap">
+                    <span class="inline-flex items-center px-2.5 py-1 rounded-full bg-success-container text-on-success-container font-label text-label-sm" data-design-text-token="label-sm">Completed</span>
+                  </td>
+                  <td class="py-4 pl-4 whitespace-nowrap text-right">
+                    <a href="SessionDetails.html" class="font-label text-label-lg text-accent-soft hover:text-accent transition-colors duration-state-change ease-state-change" data-design-text-token="label-lg">View Details</a>
+                  </td>
+                </tr>
+                <tr data-role="Backend Developer" data-difficulty="Easy" data-date="30d" class="hover:bg-surface-container-high/40 transition-colors duration-state-change ease-state-change">
+                  <td class="py-4 pr-4 whitespace-nowrap font-label text-label-lg text-on-surface" data-design-text-token="label-lg">Backend Developer</td>
+                  <td class="py-4 px-4 whitespace-nowrap font-body text-body-sm text-on-surface-variant tabular-nums" data-design-text-token="body-sm">Nov 24, 2025</td>
+                  <td class="py-4 px-4 whitespace-nowrap font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Easy</td>
+                  <td class="py-4 px-4 whitespace-nowrap font-label text-label-lg text-accent-soft tabular-nums" data-design-text-token="label-lg">82 / 100</td>
+                  <td class="py-4 px-4 whitespace-nowrap">
+                    <span class="inline-flex items-center px-2.5 py-1 rounded-full bg-success-container text-on-success-container font-label text-label-sm" data-design-text-token="label-sm">Completed</span>
+                  </td>
+                  <td class="py-4 pl-4 whitespace-nowrap text-right">
+                    <a href="SessionDetails.html" class="font-label text-label-lg text-accent-soft hover:text-accent transition-colors duration-state-change ease-state-change" data-design-text-token="label-lg">View Details</a>
+                  </td>
+                </tr>
+                <tr data-role="HR &amp; Behavioral" data-difficulty="Medium" data-date="30d" class="hover:bg-surface-container-high/40 transition-colors duration-state-change ease-state-change">
+                  <td class="py-4 pr-4 whitespace-nowrap font-label text-label-lg text-on-surface" data-design-text-token="label-lg">HR &amp; Behavioral</td>
+                  <td class="py-4 px-4 whitespace-nowrap font-body text-body-sm text-on-surface-variant tabular-nums" data-design-text-token="body-sm">Nov 19, 2025</td>
+                  <td class="py-4 px-4 whitespace-nowrap font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Medium</td>
+                  <td class="py-4 px-4 whitespace-nowrap font-label text-label-lg text-success tabular-nums" data-design-text-token="label-lg">91 / 100</td>
+                  <td class="py-4 px-4 whitespace-nowrap">
+                    <span class="inline-flex items-center px-2.5 py-1 rounded-full bg-success-container text-on-success-container font-label text-label-sm" data-design-text-token="label-sm">Completed</span>
+                  </td>
+                  <td class="py-4 pl-4 whitespace-nowrap text-right">
+                    <a href="SessionDetails.html" class="font-label text-label-lg text-accent-soft hover:text-accent transition-colors duration-state-change ease-state-change" data-design-text-token="label-lg">View Details</a>
+                  </td>
+                </tr>
+                <tr data-role="Full Stack Developer" data-difficulty="Medium" data-date="30d" class="hover:bg-surface-container-high/40 transition-colors duration-state-change ease-state-change">
+                  <td class="py-4 pr-4 whitespace-nowrap font-label text-label-lg text-on-surface" data-design-text-token="label-lg">Full Stack Developer</td>
+                  <td class="py-4 px-4 whitespace-nowrap font-body text-body-sm text-on-surface-variant tabular-nums" data-design-text-token="body-sm">Nov 12, 2025</td>
+                  <td class="py-4 px-4 whitespace-nowrap font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Medium</td>
+                  <td class="py-4 px-4 whitespace-nowrap font-label text-label-lg text-warning tabular-nums" data-design-text-token="label-lg">74 / 100</td>
+                  <td class="py-4 px-4 whitespace-nowrap">
+                    <span class="inline-flex items-center px-2.5 py-1 rounded-full bg-warning-container text-on-warning-container font-label text-label-sm" data-design-text-token="label-sm">In Progress</span>
+                  </td>
+                  <td class="py-4 pl-4 whitespace-nowrap text-right">
+                    <a href="SessionDetails.html" class="font-label text-label-lg text-accent-soft hover:text-accent transition-colors duration-state-change ease-state-change" data-design-text-token="label-lg">View Details</a>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Empty State (shown when no sessions match or toggled) -->
+        <section id="sessions-empty-state" class="hidden rounded-xl bg-surface-container/80 backdrop-blur-md border border-outline-variant/70 p-gutter-xl text-center flex flex-col items-center justify-center gap-gutter-md">
+          <div class="w-14 h-14 rounded-xl bg-primary-container/70 text-primary-soft flex items-center justify-center">
+            <span class="material-symbols-outlined text-headline-md" aria-hidden="true">history</span>
+          </div>
+          <div class="flex flex-col gap-gutter-xs max-w-md">
+            <h2 class="font-headline text-title-lg text-on-surface" data-design-text-token="title-lg">No interview sessions found</h2>
+            <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Start a new mock interview or clear your search and filters to see your practice history.</p>
+          </div>
+          <div class="flex flex-wrap items-center justify-center gap-gutter-sm pt-2">
+            <button type="button" id="reset-filters-btn" class="px-5 py-2.5 rounded-md bg-surface-container-high border border-outline-variant text-on-surface font-label text-label-lg hover:border-primary transition-colors duration-state-change ease-state-change">Reset Filters</button>
+            <a href="Dashboard.html#start-interview" class="px-5 py-2.5 rounded-md bg-primary text-on-primary font-label text-label-lg hover:bg-primary-soft active:scale-95 transition-all duration-state-change ease-state-change cta-glow">Start New Interview</a>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      var openBtn = document.getElementById('mobile-menu-open');
+      var closeBtn = document.getElementById('mobile-menu-close');
+      var sidebar = document.getElementById('app-sidebar');
+      var backdrop = document.getElementById('sidebar-backdrop');
+      if (openBtn && sidebar && backdrop) {
+        openBtn.addEventListener('click', function () {
+          sidebar.classList.remove('hidden');
+          sidebar.classList.add('flex');
+          backdrop.classList.remove('hidden');
+        });
+      }
+      function closeMenu() {
+        if (!sidebar || !backdrop) return;
+        sidebar.classList.add('hidden');
+        sidebar.classList.remove('flex');
+        backdrop.classList.add('hidden');
+      }
+      if (closeBtn) closeBtn.addEventListener('click', closeMenu);
+      if (backdrop) backdrop.addEventListener('click', closeMenu);
+
+      var searchInput = document.getElementById('session-search');
+      var roleFilter = document.getElementById('filter-role');
+      var diffFilter = document.getElementById('filter-difficulty');
+      var dateFilter = document.getElementById('filter-date');
+      var tbody = document.getElementById('sessions-tbody');
+      var tableCard = document.getElementById('sessions-table-card');
+      var emptyCard = document.getElementById('sessions-empty-state');
+      var toggleEmptyBtn = document.getElementById('toggle-empty-preview');
+      var resetBtn = document.getElementById('reset-filters-btn');
+      var forceEmpty = false;
+
+      function applyFilters() {
+        if (forceEmpty) {
+          tableCard.classList.add('hidden');
+          emptyCard.classList.remove('hidden');
+          return;
+        }
+        var q = (searchInput.value || '').toLowerCase().trim();
+        var r = roleFilter.value;
+        var d = diffFilter.value;
+        var dt = dateFilter.value;
+        var rows = tbody.querySelectorAll('tr');
+        var visibleCount = 0;
+        rows.forEach(function (row) {
+          var rowRole = row.getAttribute('data-role') || '';
+          var rowDiff = row.getAttribute('data-difficulty') || '';
+          var rowDate = row.getAttribute('data-date') || '';
+          var matchesQuery = !q || rowRole.toLowerCase().indexOf(q) !== -1;
+          var matchesRole = r === 'all' || rowRole === r;
+          var matchesDiff = d === 'all' || rowDiff === d;
+          var matchesDate = dt === 'all' || (dt === '7d' && rowDate === '7d') || dt === '30d';
+          var show = matchesQuery && matchesRole && matchesDiff && matchesDate;
+          row.classList.toggle('hidden', !show);
+          if (show) visibleCount++;
+        });
+        tableCard.classList.toggle('hidden', visibleCount === 0);
+        emptyCard.classList.toggle('hidden', visibleCount > 0);
+      }
+
+      [searchInput, roleFilter, diffFilter, dateFilter].forEach(function (el) {
+        if (el) el.addEventListener('input', function () { forceEmpty = false; applyFilters(); });
+        if (el) el.addEventListener('change', function () { forceEmpty = false; applyFilters(); });
+      });
+
+      if (toggleEmptyBtn) {
+        toggleEmptyBtn.addEventListener('click', function () {
+          forceEmpty = !forceEmpty;
+          applyFilters();
+        });
+      }
+
+      if (resetBtn) {
+        resetBtn.addEventListener('click', function () {
+          forceEmpty = false;
+          searchInput.value = '';
+          roleFilter.value = 'all';
+          diffFilter.value = 'all';
+          dateFilter.value = 'all';
+          applyFilters();
+        });
+      }
+    })();
+  </script>
+
+
+</body></html>

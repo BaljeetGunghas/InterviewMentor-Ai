@@ -1,0 +1,303 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Create Your Account — InterviewMentor AI</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#7C3AED',
+        'on-primary': '#FFFFFF',
+        'primary-soft': '#A476FF',
+        'primary-container': '#3F008E',
+        'on-primary-container': '#EADDFF',
+        'accent': '#06B6D4',
+        'on-accent': '#001F26',
+        'accent-soft': '#4CD7F6',
+        'accent-container': '#003640',
+        'on-accent-container': '#D8F6FF',
+        'success': '#10B981',
+        'on-success': '#002113',
+        'success-container': '#003824',
+        'on-success-container': '#6FFBBE',
+        'warning': '#F59E0B',
+        'on-warning': '#2A1700',
+        'warning-container': '#472A00',
+        'on-warning-container': '#FFDDB8',
+        'surface': '#0F172A',
+        'on-surface': '#F8FAFC',
+        'surface-container-low': '#131B2E',
+        'surface-container': '#1E293B',
+        'surface-container-high': '#283044',
+        'on-surface-variant': '#A3ABC4',
+        'outline': '#565E74',
+        'outline-variant': '#283044',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '80px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['56px', { lineHeight: '64px', letterSpacing: '-1.5px', fontWeight: '800' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.75px', fontWeight: '800' }],
+        'headline-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'headline-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-md': ['24px', { lineHeight: '32px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'title-lg': ['20px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['18px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['15px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.25px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '250ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    @keyframes heroGradientShift {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+    .hero-animated-bg {
+      background: radial-gradient(circle at 20% 25%, rgba(124, 58, 237, 0.28) 0%, transparent 48%),
+                  radial-gradient(circle at 80% 30%, rgba(6, 182, 212, 0.16) 0%, transparent 45%),
+                  linear-gradient(135deg, #0F172A 0%, #1E1B4B 48%, #0F172A 100%);
+      background-size: 160% 160%;
+      animation: heroGradientShift 14s ease infinite;
+    }
+    .cta-glow {
+      box-shadow: 0 0 28px rgba(124, 58, 237, 0.45), 0 8px 20px rgba(15, 23, 42, 0.5);
+    }
+    .cta-glow:hover {
+      box-shadow: 0 0 36px rgba(124, 58, 237, 0.65), 0 10px 24px rgba(15, 23, 42, 0.6);
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .hero-animated-bg { animation: none; }
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased selection:bg-primary selection:text-on-primary">
+  <div class="min-h-[1024px] hero-animated-bg flex flex-col justify-between px-gutter-md py-gutter-xl" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Top minimal back link -->
+    <div class="max-w-md w-full mx-auto flex items-center justify-between">
+      <a href="../landing-page/InterviewMentorLanding.html" class="inline-flex items-center gap-gutter-xs font-label text-label-lg text-on-surface-variant hover:text-on-surface transition-colors duration-state-change ease-state-change" data-design-text-token="label-lg">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_back</span>
+        <span>Back to Home</span>
+      </a>
+    </div>
+
+    <!-- Centered Auth Card -->
+    <main class="max-w-md w-full mx-auto my-auto py-gutter-lg">
+      <section data-component-id="card-auth" data-component-type="card" data-component-variant="elevated" class="rounded-xl bg-surface-container/90 backdrop-blur-md border border-outline-variant/70 p-gutter-lg sm:p-gutter-xl shadow-2xl flex flex-col gap-gutter-lg">
+        <!-- Brand & Heading -->
+        <header class="flex flex-col items-center text-center gap-gutter-md">
+          <a href="../landing-page/InterviewMentorLanding.html" class="inline-flex items-center gap-gutter-sm">
+            <div class="w-10 h-10 rounded-md bg-primary text-on-primary flex items-center justify-center cta-glow">
+              <span class="material-symbols-outlined text-headline-md" aria-hidden="true">psychology</span>
+            </div>
+            <span class="font-headline text-title-lg text-on-surface" data-design-text-token="title-lg">InterviewMentor AI</span>
+          </a>
+
+          <div class="flex flex-col gap-gutter-xs">
+            <h1 class="font-headline text-headline-lg-mobile sm:text-headline-md text-on-surface" data-design-text-token="headline-md">Create Your Account</h1>
+            <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Start preparing for your next interview with AI.</p>
+          </div>
+        </header>
+
+        <!-- Form -->
+        <form id="signup-form" class="flex flex-col gap-gutter-md" novalidate>
+          <!-- Full Name -->
+          <div class="flex flex-col gap-gutter-xs">
+            <label for="signup-name" class="font-label text-label-lg text-on-surface" data-design-text-token="label-lg">Full name</label>
+            <input id="signup-name" name="fullName" type="text" autocomplete="name" required placeholder="Aarav Sharma" class="w-full rounded-md bg-surface-container-low border border-outline-variant px-gutter-md py-3 font-body text-body-md text-on-surface placeholder:text-on-surface-variant/60 focus:border-primary focus:ring-2 focus:ring-primary/30 focus:outline-none transition-colors duration-state-change ease-state-change">
+            <p id="signup-name-error" class="hidden font-body text-body-sm text-warning" data-design-text-token="body-sm">Please enter your full name.</p>
+          </div>
+
+          <!-- Email -->
+          <div class="flex flex-col gap-gutter-xs">
+            <label for="signup-email" class="font-label text-label-lg text-on-surface" data-design-text-token="label-lg">Email address</label>
+            <input id="signup-email" name="email" type="email" autocomplete="email" required placeholder="you@example.com" class="w-full rounded-md bg-surface-container-low border border-outline-variant px-gutter-md py-3 font-body text-body-md text-on-surface placeholder:text-on-surface-variant/60 focus:border-primary focus:ring-2 focus:ring-primary/30 focus:outline-none transition-colors duration-state-change ease-state-change">
+            <p id="signup-email-error" class="hidden font-body text-body-sm text-warning" data-design-text-token="body-sm">Please enter a valid email address.</p>
+          </div>
+
+          <!-- Password -->
+          <div class="flex flex-col gap-gutter-xs">
+            <label for="signup-password" class="font-label text-label-lg text-on-surface" data-design-text-token="label-lg">Password</label>
+            <div class="relative">
+              <input id="signup-password" name="password" type="password" autocomplete="new-password" required placeholder="At least 8 characters" class="w-full rounded-md bg-surface-container-low border border-outline-variant pl-gutter-md pr-12 py-3 font-body text-body-md text-on-surface placeholder:text-on-surface-variant/60 focus:border-primary focus:ring-2 focus:ring-primary/30 focus:outline-none transition-colors duration-state-change ease-state-change">
+              <button type="button" id="toggle-signup-password" aria-label="Show password" class="absolute inset-y-0 right-0 px-3 flex items-center justify-center text-on-surface-variant hover:text-on-surface transition-colors duration-state-change ease-state-change">
+                <span id="toggle-signup-password-icon" class="material-symbols-outlined text-title-lg" aria-hidden="true">visibility</span>
+              </button>
+            </div>
+            <p id="signup-password-error" class="hidden font-body text-body-sm text-warning" data-design-text-token="body-sm">Password must be at least 8 characters.</p>
+          </div>
+
+          <!-- Confirm Password -->
+          <div class="flex flex-col gap-gutter-xs">
+            <label for="signup-confirm" class="font-label text-label-lg text-on-surface" data-design-text-token="label-lg">Confirm password</label>
+            <div class="relative">
+              <input id="signup-confirm" name="confirmPassword" type="password" autocomplete="new-password" required placeholder="Re-enter your password" class="w-full rounded-md bg-surface-container-low border border-outline-variant pl-gutter-md pr-12 py-3 font-body text-body-md text-on-surface placeholder:text-on-surface-variant/60 focus:border-primary focus:ring-2 focus:ring-primary/30 focus:outline-none transition-colors duration-state-change ease-state-change">
+              <button type="button" id="toggle-signup-confirm" aria-label="Show confirm password" class="absolute inset-y-0 right-0 px-3 flex items-center justify-center text-on-surface-variant hover:text-on-surface transition-colors duration-state-change ease-state-change">
+                <span id="toggle-signup-confirm-icon" class="material-symbols-outlined text-title-lg" aria-hidden="true">visibility</span>
+              </button>
+            </div>
+            <p id="signup-confirm-error" class="hidden font-body text-body-sm text-warning" data-design-text-token="body-sm">Passwords do not match.</p>
+          </div>
+
+          <!-- Optional Target Job Role -->
+          <div class="flex flex-col gap-gutter-xs">
+            <div class="flex items-center justify-between gap-gutter-sm">
+              <label for="target-role" class="font-label text-label-lg text-on-surface" data-design-text-token="label-lg">Target job role</label>
+              <span class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Optional</span>
+            </div>
+            <select id="target-role" name="targetRole" class="w-full rounded-md bg-surface-container-low border border-outline-variant px-gutter-md py-3 font-body text-body-md text-on-surface focus:border-primary focus:ring-2 focus:ring-primary/30 focus:outline-none transition-colors duration-state-change ease-state-change">
+              <option value>Select a role track</option>
+              <option value="frontend">Frontend Developer</option>
+              <option value="backend">Backend Developer</option>
+              <option value="fullstack">Full Stack Developer</option>
+              <option value="system-design">System Design</option>
+              <option value="behavioral">HR &amp; Behavioral</option>
+            </select>
+          </div>
+
+          <!-- Terms Agreement -->
+          <div class="flex items-start gap-gutter-sm pt-1">
+            <input id="terms-agree" name="terms" type="checkbox" required class="mt-0.5 w-4 h-4 rounded-sm bg-surface-container-low border-outline text-primary focus:ring-primary focus:ring-offset-surface">
+            <label for="terms-agree" class="font-body text-body-sm text-on-surface-variant select-none cursor-pointer" data-design-text-token="body-sm">
+              I agree to the <a href="#terms" class="text-accent-soft hover:text-accent underline">Terms of Service</a> and <a href="#privacy" class="text-accent-soft hover:text-accent underline">Privacy Policy</a>.
+            </label>
+          </div>
+          <p id="signup-terms-error" class="hidden font-body text-body-sm text-warning" data-design-text-token="body-sm">Please agree to the Terms and Privacy Policy.</p>
+
+          <!-- Submit -->
+          <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="submit" class="w-full inline-flex items-center justify-center gap-gutter-sm px-6 py-3.5 rounded-md bg-primary text-on-primary font-label hover:bg-primary-soft active:scale-95 transition-all duration-state-change ease-state-change cta-glow focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
+            <span class="font-label text-label-lg" data-design-text-token="label-lg">Create Account</span>
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_forward</span>
+          </button>
+        </form>
+
+        <!-- Footer link -->
+        <footer class="pt-gutter-md border-t border-outline-variant/60 text-center">
+          <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">
+            Already have an account?
+            <a href="Login.html" class="font-label text-label-lg text-accent-soft hover:text-accent transition-colors duration-state-change ease-state-change ml-1" data-design-text-token="label-lg">Sign In.</a>
+          </p>
+        </footer>
+      </section>
+    </main>
+
+    <!-- Bottom copyright -->
+    <div class="max-w-md w-full mx-auto text-center">
+      <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Copyright © 2025 InterviewMentor AI</p>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      function wireToggle(btnId, inputId, iconId) {
+        var btn = document.getElementById(btnId);
+        var input = document.getElementById(inputId);
+        var icon = document.getElementById(iconId);
+        if (btn && input && icon) {
+          btn.addEventListener('click', function () {
+            var isPwd = input.type === 'password';
+            input.type = isPwd ? 'text' : 'password';
+            icon.textContent = isPwd ? 'visibility_off' : 'visibility';
+          });
+        }
+      }
+      wireToggle('toggle-signup-password', 'signup-password', 'toggle-signup-password-icon');
+      wireToggle('toggle-signup-confirm', 'signup-confirm', 'toggle-signup-confirm-icon');
+
+      var form = document.getElementById('signup-form');
+      if (form) {
+        form.addEventListener('submit', function (e) {
+          e.preventDefault();
+          var name = document.getElementById('signup-name');
+          var email = document.getElementById('signup-email');
+          var pwd = document.getElementById('signup-password');
+          var confirm = document.getElementById('signup-confirm');
+          var terms = document.getElementById('terms-agree');
+
+          var valid = true;
+          document.getElementById('signup-name-error').classList.toggle('hidden', !!name.value.trim());
+          if (!name.value.trim()) valid = false;
+
+          var emailOk = email.value.trim() && email.value.indexOf('@') !== -1;
+          document.getElementById('signup-email-error').classList.toggle('hidden', !!emailOk);
+          if (!emailOk) valid = false;
+
+          var pwdOk = pwd.value.length >= 8;
+          document.getElementById('signup-password-error').classList.toggle('hidden', pwdOk);
+          if (!pwdOk) valid = false;
+
+          var matchOk = confirm.value === pwd.value && confirm.value.length > 0;
+          document.getElementById('signup-confirm-error').classList.toggle('hidden', matchOk);
+          if (!matchOk) valid = false;
+
+          document.getElementById('signup-terms-error').classList.toggle('hidden', terms.checked);
+          if (!terms.checked) valid = false;
+
+          if (valid) {
+            window.location.href = '../dashboard/Dashboard.html';
+          }
+        });
+      }
+    })();
+  </script>
+
+
+</body></html>

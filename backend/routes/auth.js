@@ -3,7 +3,7 @@ const { body, validationResult } = require('express-validator');
 const jwt = require('jsonwebtoken');
 const User = require('../models/User');
 const authMiddleware = require('../middleware/auth');
-const { sendVerificationEmail } = require('../services/emailService');
+const { sendVerificationEmail, sendPasswordResetEmail } = require('../services/emailService');
 
 const signToken = (id) => jwt.sign({ id }, process.env.JWT_SECRET, { expiresIn: process.env.JWT_EXPIRES_IN || '7d' });
 const signVerifyToken = (id) => jwt.sign({ id, purpose: 'verify-email' }, process.env.JWT_SECRET, { expiresIn: '24h' });
@@ -94,6 +94,42 @@ router.post('/resend-verification', authMiddleware, async (req, res) => {
     res.json({ success: true });
   } catch (err) {
     res.status(500).json({ message: err.message });
+  }
+});
+
+// POST /api/auth/forgot-password
+router.post('/forgot-password', async (req, res) => {
+  try {
+    const { email } = req.body;
+    if (!email) return res.status(400).json({ message: 'Email is required' });
+    const user = await User.findOne({ email: email.toLowerCase() });
+    // Always return success to prevent email enumeration
+    if (!user) return res.json({ success: true });
+    const resetToken = jwt.sign({ id: user._id, purpose: 'reset-password' }, process.env.JWT_SECRET, { expiresIn: '15m' });
+    const result = await sendPasswordResetEmail(user.email, user.name, resetToken);
+    if (result?.error) return res.status(500).json({ message: result.error.message });
+    res.json({ success: true });
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
+});
+
+// POST /api/auth/reset-password
+router.post('/reset-password', async (req, res) => {
+  try {
+    const { token, password } = req.body;
+    if (!token || !password) return res.status(400).json({ message: 'Token and password are required' });
+    if (password.length < 8) return res.status(400).json({ message: 'Password must be at least 8 characters' });
+    const { id, purpose } = jwt.verify(token, process.env.JWT_SECRET);
+    if (purpose !== 'reset-password') return res.status(400).json({ message: 'Invalid token' });
+    const user = await User.findById(id);
+    if (!user) return res.status(404).json({ message: 'User not found' });
+    user.password = password;
+    await user.save();
+    res.json({ success: true });
+  } catch (err) {
+    const msg = err.name === 'TokenExpiredError' ? 'Reset link has expired. Please request a new one.' : 'Invalid or expired token';
+    res.status(400).json({ message: msg });
   }
 });
 

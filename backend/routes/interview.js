@@ -1,78 +1,144 @@
 const router = require('express').Router();
 const authMiddleware = require('../middleware/auth');
-const planGuard = require('../middleware/planGuard');
-const Session = require('../models/Session');
+const InterviewSession = require('../models/InterviewSession');
 const User = require('../models/User');
-const geminiService = require('../services/geminiService');
+const { generateQuestions, scoreAnswer, summarizeSession } = require('../services/geminiService');
 
 // POST /api/interview/start
-router.post('/start', authMiddleware, planGuard, async (req, res) => {
+router.post('/start', authMiddleware, async (req, res) => {
   try {
-    const { role, difficulty, totalQuestions } = req.body;
-    const session = await Session.create({ userId: req.user._id, role, difficulty, totalQuestions });
+    const { role, difficulty, questionCount = 5 } = req.body;
+    if (!role) return res.status(400).json({ message: 'Role is required' });
 
-    const question = await geminiService.generateQuestion(role, difficulty, []);
-    await User.findByIdAndUpdate(req.user._id, { $inc: { sessionsUsed: 1 } });
-
-    res.status(201).json({ sessionId: session._id, question });
-  } catch (err) {
-    res.status(500).json({ message: err.message });
-  }
-});
-
-// POST /api/interview/answer
-router.post('/answer', authMiddleware, async (req, res) => {
-  try {
-    const { sessionId, questionText, answerText } = req.body;
-    const session = await Session.findById(sessionId);
-    if (!session) return res.status(404).json({ message: 'Session not found' });
-
-    const evaluation = await geminiService.evaluateAnswer(questionText, answerText, session.role);
-    const qEntry = { questionText, answerText, ...evaluation, answeredAt: new Date() };
-    session.questions.push(qEntry);
-    await session.save();
-
-    const isLast = session.questions.length >= session.totalQuestions;
-    let nextQuestion = null;
-    if (!isLast) {
-      const asked = session.questions.map(q => q.questionText);
-      nextQuestion = await geminiService.generateQuestion(session.role, session.difficulty, asked);
+    const user = await User.findById(req.user._id);
+    if (user.plan === 'free' && user.sessionsUsed >= user.sessionsLimit) {
+      return res.status(403).json({ message: 'Session limit reached. Upgrade to Premium for unlimited interviews.' });
     }
 
-    res.json({ ...evaluation, nextQuestion, isLast });
+    // Generate all questions upfront
+    const questions = await generateQuestions(role, difficulty || 'medium', questionCount);
+
+    const session = await InterviewSession.create({
+      user: req.user._id,
+      role,
+      difficulty: difficulty || 'medium',
+      questions,
+    });
+
+    // Increment sessionsUsed
+    await User.findByIdAndUpdate(req.user._id, { $inc: { sessionsUsed: 1 } });
+
+    res.status(201).json({ sessionId: session._id, questions, role, difficulty: session.difficulty });
   } catch (err) {
     res.status(500).json({ message: err.message });
   }
 });
 
-// POST /api/interview/end
-router.post('/end', authMiddleware, async (req, res) => {
+// GET /api/interview/:id
+router.get('/:id', authMiddleware, async (req, res) => {
   try {
-    const { sessionId } = req.body;
-    const session = await Session.findById(sessionId);
+    const session = await InterviewSession.findOne({ _id: req.params.id, user: req.user._id });
     if (!session) return res.status(404).json({ message: 'Session not found' });
-
-    const scores = session.questions.map(q => q.score);
-    session.overallScore = Math.round(scores.reduce((a, b) => a + b, 0) / scores.length);
-    session.grade = session.overallScore >= 85 ? 'A' : session.overallScore >= 70 ? 'B' : session.overallScore >= 55 ? 'C' : 'D';
-
-    const summary = await geminiService.summarizeSession(session.questions, session.role);
-    session.summary = summary.advice;
-    session.strongTopics = summary.strongTopics;
-    session.weakTopics = summary.weakTopics;
-    session.status = 'completed';
-    session.completedAt = new Date();
-    await session.save();
-
     res.json(session);
   } catch (err) {
     res.status(500).json({ message: err.message });
   }
 });
 
-// GET /api/interview/anam-token
-router.get('/anam-token', authMiddleware, (req, res) => {
-  res.json({ apiKey: process.env.ANAM_API_KEY, personaId: process.env.ANAM_PERSONA_ID });
+// POST /api/interview/:id/answer  — submit answer for current question
+router.post('/:id/answer', authMiddleware, async (req, res) => {
+  try {
+    const { answer, questionIndex } = req.body;
+    const session = await InterviewSession.findOne({ _id: req.params.id, user: req.user._id });
+    if (!session) return res.status(404).json({ message: 'Session not found' });
+    if (session.status !== 'active') return res.status(400).json({ message: 'Session is not active' });
+
+    const question = session.questions[questionIndex];
+    if (!question) return res.status(400).json({ message: 'Invalid question index' });
+
+    // Score the answer with Gemini
+    const evaluation = await scoreAnswer(question, answer || '', session.role, session.difficulty);
+
+    const answerEntry = {
+      questionIndex,
+      question,
+      answer: answer || '',
+      score: evaluation.score,
+      feedback: evaluation.feedback,
+      keywords: evaluation.keywords || [],
+      answeredAt: new Date(),
+    };
+
+    // Replace or push
+    const existing = session.answers.findIndex(a => a.questionIndex === questionIndex);
+    if (existing >= 0) session.answers[existing] = answerEntry;
+    else session.answers.push(answerEntry);
+
+    session.currentIndex = questionIndex + 1;
+    await session.save();
+
+    res.json({ evaluation, currentIndex: session.currentIndex });
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
+});
+
+// POST /api/interview/:id/end
+router.post('/:id/end', authMiddleware, async (req, res) => {
+  try {
+    const { duration } = req.body;
+    const session = await InterviewSession.findOne({ _id: req.params.id, user: req.user._id });
+    if (!session) return res.status(404).json({ message: 'Session not found' });
+
+    const scores = session.answers.map(a => a.score).filter(s => s !== null);
+    const avgScore = scores.length ? Math.round(scores.reduce((a, b) => a + b, 0) / scores.length * 10) / 10 : 0;
+    const totalScore = Math.round(avgScore * 10);
+
+    // Generate summary
+    let summary = null;
+    try {
+      summary = await summarizeSession(session.role, session.difficulty, session.answers);
+    } catch (_) {}
+
+    session.status = 'completed';
+    session.endedAt = new Date();
+    session.duration = duration || 0;
+    session.avgScore = avgScore;
+    session.totalScore = totalScore;
+    if (summary) {
+      session.overallGrade = summary.overallGrade;
+      session.strongTopics = summary.strongTopics;
+      session.weakTopics = summary.weakTopics;
+      session.advice = summary.advice;
+    }
+    await session.save();
+
+    res.json({ session, summary });
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
+});
+
+// GET /api/interview  — user's session history
+router.get('/', authMiddleware, async (req, res) => {
+  try {
+    const { role, difficulty, status, page = 1, limit = 10 } = req.query;
+    const filter = { user: req.user._id };
+    if (role) filter.role = role;
+    if (difficulty) filter.difficulty = difficulty;
+    if (status) filter.status = status;
+
+    const sessions = await InterviewSession.find(filter)
+      .sort({ createdAt: -1 })
+      .skip((page - 1) * limit)
+      .limit(Number(limit))
+      .select('-answers -questions');
+
+    const total = await InterviewSession.countDocuments(filter);
+    res.json({ sessions, total, page: Number(page), pages: Math.ceil(total / limit) });
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
 });
 
 module.exports = router;

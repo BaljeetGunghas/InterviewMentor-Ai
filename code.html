@@ -1,0 +1,966 @@
+<!DOCTYPE html><html lang="en" class="dark scroll-smooth"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>InterviewMentor AI — Ace Your Next Interview with an AI Mentor</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#7C3AED',
+        'on-primary': '#FFFFFF',
+        'primary-soft': '#A476FF',
+        'primary-container': '#3F008E',
+        'on-primary-container': '#EADDFF',
+        'accent': '#06B6D4',
+        'on-accent': '#001F26',
+        'accent-soft': '#4CD7F6',
+        'accent-container': '#003640',
+        'on-accent-container': '#D8F6FF',
+        'success': '#10B981',
+        'on-success': '#002113',
+        'success-container': '#003824',
+        'on-success-container': '#6FFBBE',
+        'warning': '#F59E0B',
+        'on-warning': '#2A1700',
+        'warning-container': '#472A00',
+        'on-warning-container': '#FFDDB8',
+        'surface': '#0F172A',
+        'on-surface': '#F8FAFC',
+        'surface-container-low': '#131B2E',
+        'surface-container': '#1E293B',
+        'surface-container-high': '#283044',
+        'on-surface-variant': '#A3ABC4',
+        'outline': '#565E74',
+        'outline-variant': '#283044',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '80px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['56px', { lineHeight: '64px', letterSpacing: '-1.5px', fontWeight: '800' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.75px', fontWeight: '800' }],
+        'headline-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'headline-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-md': ['24px', { lineHeight: '32px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'title-lg': ['20px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['18px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['15px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.25px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '250ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+
+    @keyframes heroGradientShift {
+      0% {
+        background-position: 0% 50%;
+      }
+      50% {
+        background-position: 100% 50%;
+      }
+      100% {
+        background-position: 0% 50%;
+      }
+    }
+
+    .hero-animated-bg {
+      background: radial-gradient(circle at 20% 25%, rgba(124, 58, 237, 0.28) 0%, transparent 48%),
+                  radial-gradient(circle at 80% 30%, rgba(6, 182, 212, 0.16) 0%, transparent 45%),
+                  linear-gradient(135deg, #0F172A 0%, #1E1B4B 48%, #0F172A 100%);
+      background-size: 160% 160%;
+      animation: heroGradientShift 14s ease infinite;
+    }
+
+    .cta-glow {
+      box-shadow: 0 0 28px rgba(124, 58, 237, 0.45), 0 8px 20px rgba(15, 23, 42, 0.5);
+    }
+
+    .cta-glow:hover {
+      box-shadow: 0 0 36px rgba(124, 58, 237, 0.65), 0 10px 24px rgba(15, 23, 42, 0.6);
+    }
+
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .hero-animated-bg {
+        animation: none;
+      }
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased selection:bg-primary selection:text-on-primary">
+  <div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- 1. NAVBAR -->
+    <header class="sticky top-0 z-50 bg-surface/80 backdrop-blur-md border-b border-outline-variant/60">
+      <div class="max-w-6xl mx-auto px-gutter-lg h-16 flex items-center justify-between gap-gutter-md">
+        <a href="#" class="flex items-center gap-gutter-sm shrink-0">
+          <div class="w-9 h-9 rounded-md bg-primary text-on-primary flex items-center justify-center cta-glow">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">psychology</span>
+          </div>
+          <span class="font-headline text-title-md text-on-surface" data-design-text-token="title-md">InterviewMentor AI</span>
+        </a>
+
+        <nav aria-label="Primary navigation" class="hidden md:flex items-center gap-gutter-xl">
+          <a href="#features" class="font-label text-label-lg text-on-surface-variant hover:text-on-surface transition-colors duration-state-change ease-state-change" data-design-text-token="label-lg">Features</a>
+          <a href="#how-it-works" class="font-label text-label-lg text-on-surface-variant hover:text-on-surface transition-colors duration-state-change ease-state-change" data-design-text-token="label-lg">How It Works</a>
+          <a href="#pricing" class="font-label text-label-lg text-on-surface-variant hover:text-on-surface transition-colors duration-state-change ease-state-change" data-design-text-token="label-lg">Pricing</a>
+          <a href="#faq" class="font-label text-label-lg text-on-surface-variant hover:text-on-surface transition-colors duration-state-change ease-state-change" data-design-text-token="label-lg">FAQ</a>
+        </nav>
+
+        <div class="flex items-center gap-gutter-sm shrink-0">
+          <!-- COMPONENT: button-tertiary -->
+          <button data-component-id="button-tertiary" data-component-type="button" data-component-variant="tertiary" type="button" class="inline-flex items-center justify-center gap-gutter-sm px-4 py-2 rounded-md text-on-surface-variant font-label hover:text-on-surface hover:bg-surface-container/60 transition-colors duration-state-change ease-state-change focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
+            <span class="font-label text-label-lg" data-design-text-token="label-lg">Login</span>
+          </button>
+
+          <!-- COMPONENT: button-primary-nav -->
+          <button data-component-id="button-primary-nav" data-component-type="button" data-component-variant="primary" type="button" class="inline-flex items-center justify-center gap-gutter-sm px-5 py-2 rounded-md bg-primary text-on-primary font-label hover:bg-primary-soft transition-colors duration-state-change ease-state-change cta-glow focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
+            <span class="font-label text-label-lg" data-design-text-token="label-lg">Start Practicing Free</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="flex-1">
+
+      <!-- 2. HERO SECTION -->
+      <section class="hero-animated-bg relative overflow-hidden border-b border-outline-variant/50">
+        <div class="max-w-7xl mx-auto px-gutter-lg py-16 lg:py-24 grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-center">
+
+          <!-- Hero Left Copy -->
+          <div class="lg:col-span-5 flex flex-col items-start gap-gutter-lg">
+            <!-- COMPONENT: badge-status -->
+            <span data-component-id="badge-status" data-component-type="badge" data-component-variant="status" role="status" class="inline-flex items-center gap-gutter-sm px-4 py-1.5 rounded-full bg-primary-container/60 border border-primary/40 text-on-primary-container font-label">
+              <span class="w-2 h-2 rounded-full bg-accent"></span>
+              <span class="font-label text-label-sm" data-design-text-token="label-sm">AI-Powered Interview Practice</span>
+            </span>
+
+            <h1 class="font-display text-display-lg-mobile md:text-display-lg text-on-surface text-balance" data-design-text-token="display-lg">
+              Ace Your Next Interview with an AI Mentor
+            </h1>
+
+            <p class="font-body text-body-lg text-on-surface-variant text-pretty max-w-prose" data-design-text-token="body-lg">
+              Practice realistic AI-powered mock interviews with a lifelike interviewer that asks role-specific questions, transcribes your voice, and scores every answer in real time.
+            </p>
+
+            <div class="flex flex-wrap items-center gap-gutter-md pt-1">
+              <!-- COMPONENT: button-primary -->
+              <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="inline-flex items-center justify-center gap-gutter-sm px-6 py-3.5 rounded-md bg-primary text-on-primary font-label hover:bg-primary-soft active:scale-95 transition-all duration-state-change ease-state-change cta-glow focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
+                <span class="font-label text-label-lg" data-design-text-token="label-lg">Start Practicing Free</span>
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_forward</span>
+              </button>
+
+              <!-- COMPONENT: button-secondary -->
+              <a href="#how-it-works" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="inline-flex items-center justify-center gap-gutter-sm px-6 py-3.5 rounded-md bg-surface-container/75 backdrop-blur-md border border-outline-variant text-on-surface font-label hover:border-accent hover:text-accent-soft active:scale-95 transition-all duration-state-change ease-state-change focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
+                <span class="font-label text-label-lg" data-design-text-token="label-lg">See How It Works</span>
+              </a>
+            </div>
+
+            <!-- Trust Points -->
+            <div class="flex flex-wrap items-center gap-gutter-lg pt-3 border-t border-outline-variant/50 w-full">
+              <div class="flex items-center gap-gutter-xs">
+                <span class="material-symbols-outlined text-accent text-title-md" aria-hidden="true">verified</span>
+                <span class="font-label text-label-lg text-on-surface-variant" data-design-text-token="label-lg">Realistic AI Interviews</span>
+              </div>
+              <div class="flex items-center gap-gutter-xs">
+                <span class="material-symbols-outlined text-success text-title-md" aria-hidden="true">bolt</span>
+                <span class="font-label text-label-lg text-on-surface-variant" data-design-text-token="label-lg">Instant Feedback</span>
+              </div>
+              <div class="flex items-center gap-gutter-xs">
+                <span class="material-symbols-outlined text-primary-soft text-title-md" aria-hidden="true">schedule</span>
+                <span class="font-label text-label-lg text-on-surface-variant" data-design-text-token="label-lg">Practice Anytime</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Hero Right Mockup: Enlarged Realistic AI Interview Room UI -->
+          <div class="lg:col-span-7">
+            <div class="rounded-xl bg-surface-container/90 backdrop-blur-md border border-outline-variant/80 p-gutter-lg lg:p-gutter-xl flex flex-col gap-gutter-md shadow-2xl">
+              <!-- Room Top Bar: Role + Segmented Progress + Mic Recording Indicator -->
+              <div class="flex flex-wrap items-center justify-between gap-gutter-md pb-gutter-sm border-b border-outline-variant/60">
+                <div class="flex items-center gap-gutter-sm">
+                  <span class="w-2.5 h-2.5 rounded-full bg-success"></span>
+                  <span class="font-label text-label-lg text-on-surface" data-design-text-token="label-lg">Frontend Developer · Medium</span>
+                </div>
+                <div class="flex flex-wrap items-center gap-gutter-md">
+                  <div class="flex items-center gap-gutter-sm">
+                    <span class="font-label text-label-sm text-on-surface-variant tabular-nums" data-design-text-token="label-sm">Question 3 of 5</span>
+                    <div class="flex items-center gap-1" aria-hidden="true">
+                      <span class="w-4 h-1.5 rounded-full bg-accent"></span>
+                      <span class="w-4 h-1.5 rounded-full bg-accent"></span>
+                      <span class="w-4 h-1.5 rounded-full bg-accent"></span>
+                      <span class="w-4 h-1.5 rounded-full bg-surface-container-high"></span>
+                      <span class="w-4 h-1.5 rounded-full bg-surface-container-high"></span>
+                    </div>
+                  </div>
+                  <!-- COMPONENT: badge-success -->
+                  <span data-component-id="badge-success" data-component-type="badge" data-component-variant="success" role="status" class="inline-flex items-center gap-gutter-xs px-3 py-1 rounded-full bg-success-container text-on-success-container font-label tabular-nums">
+                    <span class="w-2 h-2 rounded-full bg-success"></span>
+                    <span class="font-label text-label-sm" data-design-text-token="label-sm">Recording · 00:42</span>
+                  </span>
+                </div>
+              </div>
+
+              <!-- Prominent AI Interviewer Video + Current Question -->
+              <div class="relative rounded-lg overflow-hidden border border-outline-variant/70 bg-surface-container-low">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrCEiSwDhXWTsVUBgLN7buMNskKu4XU8Z9FQ4DuX12NezzxFtYcogmJYoiq642YN4py75BnwhM61kLZJ0lr_VIqVUWrrDkMlg5YvYJNmsNsypjyg6FOicbnRDNSW_BblcuuzGSKtpqaHKwRjT8pHxpQG6MiJUxtLtuo_voln8nxXoGjKx_C70LL3jiL19D0PYykXiMwF4PtrK4w1z6gK31_EOS3zzMyCaseDkCYAvWvCDHTFor1MxCRw90Kz52mp" alt="AI interviewer avatar speaking in a live mock interview session" class="w-full h-60 md:h-72 object-cover object-top">
+                <div class="absolute top-3 left-3 px-3 py-1.5 rounded-full bg-surface/85 backdrop-blur-md border border-outline-variant/70 flex items-center gap-gutter-xs">
+                  <span class="material-symbols-outlined text-accent text-title-md" aria-hidden="true">graphic_eq</span>
+                  <span class="font-label text-label-sm text-on-surface" data-design-text-token="label-sm">AI Mentor Speaking</span>
+                </div>
+                <div class="p-gutter-md lg:p-gutter-lg bg-surface-container-low/95 border-t border-outline-variant/60 flex items-center justify-between gap-gutter-md">
+                  <div class="flex flex-col gap-gutter-xs">
+                    <span class="font-label text-label-sm text-accent-soft" data-design-text-token="label-sm">Current Interview Question</span>
+                    <p class="font-title text-title-lg text-on-surface" data-design-text-token="title-lg">&#34;How would you optimize re-renders in a large React dashboard?&#34;</p>
+                  </div>
+                  <button id="hero-mic-toggle" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Toggle microphone" class="inline-flex items-center justify-center w-12 h-12 rounded-full bg-primary text-on-primary cta-glow hover:bg-primary-soft active:scale-95 transition-all duration-state-change ease-state-change shrink-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
+                    <span id="hero-mic-icon" class="material-symbols-outlined text-title-lg" aria-hidden="true">mic</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Live Voice Transcription -->
+              <div class="rounded-lg bg-surface-container-low/95 border border-outline-variant/60 p-gutter-md flex flex-col gap-gutter-xs">
+                <div class="flex items-center justify-between gap-gutter-sm">
+                  <div class="flex items-center gap-gutter-xs">
+                    <span class="material-symbols-outlined text-primary-soft text-title-md" aria-hidden="true">subtitles</span>
+                    <span class="font-label text-label-lg text-on-surface" data-design-text-token="label-lg">Live Voice Transcription</span>
+                  </div>
+                  <span class="font-label text-label-sm text-accent-soft" data-design-text-token="label-sm">Listening...</span>
+                </div>
+                <p class="font-body text-body-md text-on-surface text-pretty" data-design-text-token="body-md">
+                  &#34;First, I profile the component tree with React DevTools, colocate state closer to leaf nodes, and wrap expensive chart widgets with React.memo and useMemo...&#34;
+                </p>
+              </div>
+
+              <!-- Answer Evaluation Score + Short AI Feedback Panel -->
+              <div class="grid grid-cols-1 sm:grid-cols-12 gap-gutter-md">
+                <div class="sm:col-span-5 rounded-lg bg-surface-container-low/95 border border-outline-variant/60 p-gutter-md flex flex-col justify-between gap-gutter-sm">
+                  <div class="flex items-center justify-between">
+                    <span class="font-label text-label-lg text-on-surface" data-design-text-token="label-lg">Answer Score</span>
+                    <span class="material-symbols-outlined text-success text-title-md" aria-hidden="true">analytics</span>
+                  </div>
+                  <div class="flex items-baseline gap-gutter-xs">
+                    <span class="font-display text-headline-md text-success tabular-nums" data-design-text-token="headline-md">92</span>
+                    <span class="font-label text-label-sm text-on-surface-variant tabular-nums" data-design-text-token="label-sm">/ 100</span>
+                  </div>
+                  <div class="h-2 rounded-full bg-surface-container-high overflow-hidden">
+                    <div class="h-full w-11/12 rounded-full bg-success"></div>
+                  </div>
+                </div>
+
+                <div class="sm:col-span-7 rounded-lg bg-surface-container-low/95 border border-outline-variant/60 p-gutter-md flex flex-col gap-gutter-xs">
+                  <div class="flex items-center gap-gutter-xs">
+                    <span class="material-symbols-outlined text-accent text-title-md" aria-hidden="true">auto_awesome</span>
+                    <span class="font-label text-label-lg text-on-surface" data-design-text-token="label-lg">AI Feedback</span>
+                  </div>
+                  <p class="font-body text-body-md text-on-surface-variant text-pretty" data-design-text-token="body-md">
+                    Clear, structured answer. Great mention of state colocation—consider adding virtualized lists for large tables.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- 3. FEATURES (6 cards) -->
+      <section id="features" class="max-w-6xl mx-auto px-gutter-lg py-section">
+        <div class="flex flex-col items-center text-center gap-gutter-md mb-12">
+          <h2 class="font-headline text-headline-lg-mobile md:text-headline-lg text-on-surface text-balance" data-design-text-token="headline-lg">
+            Everything You Need to Master Every Interview
+          </h2>
+          <p class="font-body text-body-lg text-on-surface-variant max-w-prose text-pretty" data-design-text-token="body-lg">
+            Focused tools for realistic voice practice, instant feedback, and measurable progress.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-gutter-lg items-stretch">
+          <!-- Feature 1 -->
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full flex flex-col gap-gutter-md p-gutter-lg rounded-lg bg-surface-container/75 backdrop-blur-md border border-outline-variant/60 hover:border-primary/60 hover:-translate-y-1 transition-transform duration-state-change ease-state-change">
+            <header class="flex items-center gap-gutter-md">
+              <div class="w-12 h-12 rounded-md bg-primary-container/60 border border-primary/30 flex items-center justify-center text-primary-soft shrink-0">
+                <span class="material-symbols-outlined text-headline-md" aria-hidden="true">smart_toy</span>
+              </div>
+              <h3 class="font-headline text-title-lg text-on-surface" data-design-text-token="title-lg">AI Avatar Interviewer</h3>
+            </header>
+            <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Practice with a lifelike AI interviewer that asks realistic, adaptive follow-up questions.</p>
+          </article>
+
+          <!-- Feature 2 -->
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full flex flex-col gap-gutter-md p-gutter-lg rounded-lg bg-surface-container/75 backdrop-blur-md border border-outline-variant/60 hover:border-primary/60 hover:-translate-y-1 transition-transform duration-state-change ease-state-change">
+            <header class="flex items-center gap-gutter-md">
+              <div class="w-12 h-12 rounded-md bg-accent-container/60 border border-accent/30 flex items-center justify-center text-accent-soft shrink-0">
+                <span class="material-symbols-outlined text-headline-md" aria-hidden="true">mic</span>
+              </div>
+              <h3 class="font-headline text-title-lg text-on-surface" data-design-text-token="title-lg">Voice-Based Interviews</h3>
+            </header>
+            <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Speak your answers naturally with live voice transcription—no typing required.</p>
+          </article>
+
+          <!-- Feature 3 -->
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full flex flex-col gap-gutter-md p-gutter-lg rounded-lg bg-surface-container/75 backdrop-blur-md border border-outline-variant/60 hover:border-primary/60 hover:-translate-y-1 transition-transform duration-state-change ease-state-change">
+            <header class="flex items-center gap-gutter-md">
+              <div class="w-12 h-12 rounded-md bg-success-container/60 border border-success/30 flex items-center justify-center text-on-success-container shrink-0">
+                <span class="material-symbols-outlined text-headline-md" aria-hidden="true">bolt</span>
+              </div>
+              <h3 class="font-headline text-title-lg text-on-surface" data-design-text-token="title-lg">Instant AI Feedback</h3>
+            </header>
+            <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Get immediate answer scores, key strengths, and targeted improvement suggestions.</p>
+          </article>
+
+          <!-- Feature 4 -->
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full flex flex-col gap-gutter-md p-gutter-lg rounded-lg bg-surface-container/75 backdrop-blur-md border border-outline-variant/60 hover:border-primary/60 hover:-translate-y-1 transition-transform duration-state-change ease-state-change">
+            <header class="flex items-center gap-gutter-md">
+              <div class="w-12 h-12 rounded-md bg-primary-container/60 border border-primary/30 flex items-center justify-center text-primary-soft shrink-0">
+                <span class="material-symbols-outlined text-headline-md" aria-hidden="true">code</span>
+              </div>
+              <h3 class="font-headline text-title-lg text-on-surface" data-design-text-token="title-lg">Role-Specific Questions</h3>
+            </header>
+            <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Tailored prompts for Frontend, Backend, Full Stack, System Design, and Behavioral rounds.</p>
+          </article>
+
+          <!-- Feature 5 -->
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full flex flex-col gap-gutter-md p-gutter-lg rounded-lg bg-surface-container/75 backdrop-blur-md border border-outline-variant/60 hover:border-primary/60 hover:-translate-y-1 transition-transform duration-state-change ease-state-change">
+            <header class="flex items-center gap-gutter-md">
+              <div class="w-12 h-12 rounded-md bg-accent-container/60 border border-accent/30 flex items-center justify-center text-accent-soft shrink-0">
+                <span class="material-symbols-outlined text-headline-md" aria-hidden="true">trending_up</span>
+              </div>
+              <h3 class="font-headline text-title-lg text-on-surface" data-design-text-token="title-lg">Progress Dashboard</h3>
+            </header>
+            <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Review past sessions, track score trends over time, and spot weak areas fast.</p>
+          </article>
+
+          <!-- Feature 6 -->
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full flex flex-col gap-gutter-md p-gutter-lg rounded-lg bg-surface-container/75 backdrop-blur-md border border-outline-variant/60 hover:border-primary/60 hover:-translate-y-1 transition-transform duration-state-change ease-state-change">
+            <header class="flex items-center gap-gutter-md">
+              <div class="w-12 h-12 rounded-md bg-warning-container/60 border border-warning/30 flex items-center justify-center text-on-warning-container shrink-0">
+                <span class="material-symbols-outlined text-headline-md" aria-hidden="true">tune</span>
+              </div>
+              <h3 class="font-headline text-title-lg text-on-surface" data-design-text-token="title-lg">Flexible Practice</h3>
+            </header>
+            <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Choose your difficulty and question count—practice quick warm-ups or full rounds anytime.</p>
+          </article>
+        </div>
+      </section>
+
+      <!-- 4. HOW IT WORKS (3 connected steps with numbered indicators and arrows) -->
+      <section id="how-it-works" class="bg-surface-container-low/70 border-y border-outline-variant/50">
+        <div class="max-w-6xl mx-auto px-gutter-lg py-section">
+          <div class="flex flex-col items-center text-center gap-gutter-md mb-12">
+            <h2 class="font-headline text-headline-lg-mobile md:text-headline-lg text-on-surface text-balance" data-design-text-token="headline-lg">
+              How It Works
+            </h2>
+            <p class="font-body text-body-lg text-on-surface-variant max-w-prose text-pretty" data-design-text-token="body-lg">
+              Go from setup to actionable feedback in three connected steps.
+            </p>
+          </div>
+
+          <div class="flex flex-col lg:flex-row items-stretch justify-between gap-gutter-md">
+            <!-- Step 01 -->
+            <div class="flex-1 flex flex-col gap-gutter-md p-gutter-lg rounded-lg bg-surface-container/80 backdrop-blur-md border border-outline-variant/60 hover:border-primary/50 transition-colors duration-state-change ease-state-change">
+              <div class="flex items-center justify-between gap-gutter-sm">
+                <span class="px-3.5 py-1.5 rounded-full bg-primary-container text-on-primary-container font-headline text-title-md tabular-nums" data-design-text-token="title-md">01</span>
+                <span class="material-symbols-outlined text-primary-soft text-headline-md" aria-hidden="true">tune</span>
+              </div>
+              <h3 class="font-headline text-title-lg text-on-surface" data-design-text-token="title-lg">Choose Your Interview</h3>
+              <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Select your role, difficulty, and number of questions.</p>
+            </div>
+
+            <!-- Arrow 1 -> 2 -->
+            <div class="flex items-center justify-center text-accent shrink-0 py-1 lg:py-0" aria-hidden="true">
+              <span class="material-symbols-outlined text-headline-md hidden lg:inline-block">arrow_forward</span>
+              <span class="material-symbols-outlined text-headline-md lg:hidden">arrow_downward</span>
+            </div>
+
+            <!-- Step 02 -->
+            <div class="flex-1 flex flex-col gap-gutter-md p-gutter-lg rounded-lg bg-surface-container/80 backdrop-blur-md border border-outline-variant/60 hover:border-accent/50 transition-colors duration-state-change ease-state-change">
+              <div class="flex items-center justify-between gap-gutter-sm">
+                <span class="px-3.5 py-1.5 rounded-full bg-accent-container text-on-accent-container font-headline text-title-md tabular-nums" data-design-text-token="title-md">02</span>
+                <span class="material-symbols-outlined text-accent-soft text-headline-md" aria-hidden="true">record_voice_over</span>
+              </div>
+              <h3 class="font-headline text-title-lg text-on-surface" data-design-text-token="title-lg">Interview with AI</h3>
+              <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Answer realistic interview questions using your voice.</p>
+            </div>
+
+            <!-- Arrow 2 -> 3 -->
+            <div class="flex items-center justify-center text-success shrink-0 py-1 lg:py-0" aria-hidden="true">
+              <span class="material-symbols-outlined text-headline-md hidden lg:inline-block">arrow_forward</span>
+              <span class="material-symbols-outlined text-headline-md lg:hidden">arrow_downward</span>
+            </div>
+
+            <!-- Step 03 -->
+            <div class="flex-1 flex flex-col gap-gutter-md p-gutter-lg rounded-lg bg-surface-container/80 backdrop-blur-md border border-outline-variant/60 hover:border-success/50 transition-colors duration-state-change ease-state-change">
+              <div class="flex items-center justify-between gap-gutter-sm">
+                <span class="px-3.5 py-1.5 rounded-full bg-success-container text-on-success-container font-headline text-title-md tabular-nums" data-design-text-token="title-md">03</span>
+                <span class="material-symbols-outlined text-success text-headline-md" aria-hidden="true">fact_check</span>
+              </div>
+              <h3 class="font-headline text-title-lg text-on-surface" data-design-text-token="title-lg">Get Feedback &amp; Improve</h3>
+              <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Receive scores, feedback, strengths, and improvement suggestions.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. INTERVIEW ROLES -->
+      <section id="roles" class="max-w-6xl mx-auto px-gutter-lg py-section">
+        <div class="flex flex-col items-center text-center gap-gutter-sm mb-10">
+          <h2 class="font-headline text-headline-lg-mobile md:text-headline-lg text-on-surface" data-design-text-token="headline-lg">
+            Practice Across Popular Interview Roles
+          </h2>
+          <p class="font-body text-body-lg text-on-surface-variant max-w-prose" data-design-text-token="body-lg">
+            Pick a role track to practice realistic technical and behavioral interviews.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-gutter-md items-stretch">
+          <button type="button" data-component-id="card-interactive-active" data-component-type="card" data-component-variant="interactive" class="h-full flex flex-col items-start gap-gutter-sm p-gutter-lg rounded-lg bg-primary-container/70 border border-primary ring-2 ring-primary/40 text-left transition-all duration-state-change ease-state-change focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
+            <div class="w-12 h-12 rounded-md bg-primary text-on-primary flex items-center justify-center cta-glow">
+              <span class="material-symbols-outlined text-headline-md" aria-hidden="true">code</span>
+            </div>
+            <span class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Frontend Developer</span>
+            <span class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">React, CSS, DOM &amp; UI</span>
+          </button>
+
+          <button type="button" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="h-full flex flex-col items-start gap-gutter-sm p-gutter-lg rounded-lg bg-surface-container/80 backdrop-blur-md border border-outline-variant/70 text-left hover:border-accent hover:-translate-y-0.5 transition-all duration-state-change ease-state-change focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
+            <div class="w-12 h-12 rounded-md bg-accent-container/70 text-accent-soft flex items-center justify-center">
+              <span class="material-symbols-outlined text-headline-md" aria-hidden="true">dns</span>
+            </div>
+            <span class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Backend Developer</span>
+            <span class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">APIs, Databases &amp; Auth</span>
+          </button>
+
+          <button type="button" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="h-full flex flex-col items-start gap-gutter-sm p-gutter-lg rounded-lg bg-surface-container/80 backdrop-blur-md border border-outline-variant/70 text-left hover:border-accent hover:-translate-y-0.5 transition-all duration-state-change ease-state-change focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
+            <div class="w-12 h-12 rounded-md bg-primary-container/70 text-primary-soft flex items-center justify-center">
+              <span class="material-symbols-outlined text-headline-md" aria-hidden="true">layers</span>
+            </div>
+            <span class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Full Stack Developer</span>
+            <span class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">End-to-End Architecture</span>
+          </button>
+
+          <button type="button" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="h-full flex flex-col items-start gap-gutter-sm p-gutter-lg rounded-lg bg-surface-container/80 backdrop-blur-md border border-outline-variant/70 text-left hover:border-accent hover:-translate-y-0.5 transition-all duration-state-change ease-state-change focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
+            <div class="w-12 h-12 rounded-md bg-warning-container/70 text-on-warning-container flex items-center justify-center">
+              <span class="material-symbols-outlined text-headline-md" aria-hidden="true">hub</span>
+            </div>
+            <span class="font-title text-title-md text-on-surface" data-design-text-token="title-md">System Design</span>
+            <span class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Scale, Caching &amp; Queues</span>
+          </button>
+
+          <button type="button" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="h-full flex flex-col items-start gap-gutter-sm p-gutter-lg rounded-lg bg-surface-container/80 backdrop-blur-md border border-outline-variant/70 text-left hover:border-accent hover:-translate-y-0.5 transition-all duration-state-change ease-state-change focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
+            <div class="w-12 h-12 rounded-md bg-success-container/70 text-on-success-container flex items-center justify-center">
+              <span class="material-symbols-outlined text-headline-md" aria-hidden="true">forum</span>
+            </div>
+            <span class="font-title text-title-md text-on-surface" data-design-text-token="title-md">HR &amp; Behavioral</span>
+            <span class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">STAR Stories &amp; Leadership</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- 6. PRODUCT PREVIEW (Dedicated Interview Room Showcase) -->
+      <section id="product-preview" class="bg-surface-container-low/70 border-t border-outline-variant/50">
+        <div class="max-w-6xl mx-auto px-gutter-lg py-section">
+          <div class="flex flex-col items-center text-center gap-gutter-md mb-12">
+            <h2 class="font-headline text-headline-lg-mobile md:text-headline-lg text-on-surface text-balance" data-design-text-token="headline-lg">
+              Inside the AI Interview Room
+            </h2>
+            <p class="font-body text-body-lg text-on-surface-variant max-w-prose text-pretty" data-design-text-token="body-lg">
+              See the exact workspace you enter after clicking Start Practicing Free—live voice transcription, mic controls, and real-time answer evaluation side by side.
+            </p>
+          </div>
+
+          <!-- Full Interview Studio Mockup -->
+          <div class="rounded-xl bg-surface-container/90 backdrop-blur-md border border-outline-variant/80 p-gutter-lg lg:p-gutter-xl shadow-2xl flex flex-col gap-gutter-lg">
+            <!-- Studio Top Bar -->
+            <div class="flex flex-wrap items-center justify-between gap-gutter-md pb-gutter-md border-b border-outline-variant/60">
+              <div class="flex flex-wrap items-center gap-gutter-md">
+                <span class="font-title text-title-md text-on-surface" data-design-text-token="title-md">System Design · Hard</span>
+                <span class="font-label text-label-sm text-accent-soft px-3 py-1 rounded-full bg-accent-container/60 border border-accent/30" data-design-text-token="label-sm">Voice Mode Active</span>
+              </div>
+              <div class="flex flex-wrap items-center gap-gutter-md">
+                <span class="font-label text-label-sm text-on-surface-variant tabular-nums" data-design-text-token="label-sm">Progress: 3 of 5 Questions</span>
+                <div class="flex items-center gap-1" aria-hidden="true">
+                  <span class="w-5 h-2 rounded-full bg-primary"></span>
+                  <span class="w-5 h-2 rounded-full bg-primary"></span>
+                  <span class="w-5 h-2 rounded-full bg-primary"></span>
+                  <span class="w-5 h-2 rounded-full bg-surface-container-high"></span>
+                  <span class="w-5 h-2 rounded-full bg-surface-container-high"></span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Studio Two-Column Body -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-stretch">
+              <!-- Left: AI Interviewer + Question + Transcription + Mic Controls -->
+              <div class="lg:col-span-7 flex flex-col gap-gutter-md">
+                <div class="relative rounded-lg overflow-hidden border border-outline-variant/70 bg-surface-container-low">
+                  <img src="https://lh3.googleusercontent.com/aida/ALJJyrCEiSwDhXWTsVUBgLN7buMNskKu4XU8Z9FQ4DuX12NezzxFtYcogmJYoiq642YN4py75BnwhM61kLZJ0lr_VIqVUWrrDkMlg5YvYJNmsNsypjyg6FOicbnRDNSW_BblcuuzGSKtpqaHKwRjT8pHxpQG6MiJUxtLtuo_voln8nxXoGjKx_C70LL3jiL19D0PYykXiMwF4PtrK4w1z6gK31_EOS3zzMyCaseDkCYAvWvCDHTFor1MxCRw90Kz52mp" alt="AI interviewer video feed in the full interview room" class="w-full h-60 md:h-72 object-cover object-top">
+                  <div class="absolute top-3 inset-x-3 flex flex-wrap items-center justify-between gap-2">
+                    <div class="px-3 py-1.5 rounded-full bg-surface/90 backdrop-blur-md border border-outline-variant/70 flex items-center gap-gutter-xs">
+                      <span class="material-symbols-outlined text-accent text-title-md" aria-hidden="true">graphic_eq</span>
+                      <span class="font-label text-label-sm text-on-surface" data-design-text-token="label-sm">AI Mentor Speaking</span>
+                    </div>
+                    <div class="px-3 py-1.5 rounded-full bg-success-container text-on-success-container flex items-center gap-gutter-xs tabular-nums">
+                      <span class="w-2 h-2 rounded-full bg-success"></span>
+                      <span class="font-label text-label-sm" data-design-text-token="label-sm">Recording · 01:14</span>
+                    </div>
+                  </div>
+                  <div class="p-gutter-md lg:p-gutter-lg bg-surface-container-low/95 border-t border-outline-variant/60 flex flex-col gap-gutter-xs">
+                    <span class="font-label text-label-sm text-accent-soft" data-design-text-token="label-sm">Interview Question #3</span>
+                    <p class="font-title text-title-lg text-on-surface" data-design-text-token="title-lg">&#34;Design a rate limiter for a distributed API gateway handling 50k requests per second.&#34;</p>
+                  </div>
+                </div>
+
+                <!-- Voice Transcription Box -->
+                <div class="rounded-lg bg-surface-container-low/95 border border-outline-variant/60 p-gutter-md flex flex-col gap-gutter-sm">
+                  <div class="flex items-center justify-between">
+                    <span class="font-label text-label-lg text-on-surface" data-design-text-token="label-lg">Live Speech Transcription</span>
+                    <span class="font-label text-label-sm text-success tabular-nums" data-design-text-token="label-sm">Capturing Audio</span>
+                  </div>
+                  <p class="font-body text-body-md text-on-surface" data-design-text-token="body-md">
+                    &#34;I would use a token bucket algorithm backed by Redis with atomic Lua scripts so multiple gateway nodes share consistent rate counters without race conditions.&#34;
+                  </p>
+                </div>
+
+                <!-- Microphone Controls Bar -->
+                <div class="flex flex-wrap items-center justify-between gap-gutter-md p-gutter-md rounded-lg bg-surface-container-low/95 border border-outline-variant/60">
+                  <div class="flex items-center gap-gutter-sm">
+                    <button type="button" class="inline-flex items-center gap-gutter-xs px-4 py-2.5 rounded-md bg-primary text-on-primary font-label hover:bg-primary-soft active:scale-95 transition-all duration-state-change ease-state-change">
+                      <span class="material-symbols-outlined text-title-md" aria-hidden="true">mic</span>
+                      <span class="font-label text-label-sm" data-design-text-token="label-sm">Mic On</span>
+                    </button>
+                    <button type="button" class="inline-flex items-center gap-gutter-xs px-4 py-2.5 rounded-md bg-surface-container-high border border-outline-variant text-on-surface font-label hover:border-accent active:scale-95 transition-all duration-state-change ease-state-change">
+                      <span class="material-symbols-outlined text-title-md" aria-hidden="true">pause</span>
+                      <span class="font-label text-label-sm" data-design-text-token="label-sm">Pause</span>
+                    </button>
+                  </div>
+                  <button type="button" class="inline-flex items-center gap-gutter-xs px-4 py-2.5 rounded-md bg-surface-container-high border border-outline-variant text-on-surface font-label hover:border-primary active:scale-95 transition-all duration-state-change ease-state-change">
+                    <span class="font-label text-label-sm" data-design-text-token="label-sm">Submit Answer</span>
+                    <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_forward</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Right: Answer Evaluation & Feedback -->
+              <div class="lg:col-span-5 flex flex-col justify-between gap-gutter-md p-gutter-lg rounded-lg bg-surface-container-low/95 border border-outline-variant/60">
+                <div class="flex flex-col gap-gutter-lg">
+                  <div class="flex items-center justify-between pb-gutter-md border-b border-outline-variant/50">
+                    <div class="flex flex-col gap-gutter-xs">
+                      <span class="font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Answer Evaluation Score</span>
+                      <span class="font-title text-title-lg text-on-surface" data-design-text-token="title-lg">Real-Time AI Feedback</span>
+                    </div>
+                    <span class="font-display text-headline-lg-mobile md:text-headline-lg text-success tabular-nums" data-design-text-token="headline-lg">88</span>
+                  </div>
+
+                  <div class="flex flex-col gap-gutter-sm">
+                    <span class="font-label text-label-lg text-success" data-design-text-token="label-lg">Strengths</span>
+                    <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">
+                      Strong choice of token bucket + Redis Lua scripts to guarantee atomic updates across distributed nodes.
+                    </p>
+                  </div>
+
+                  <div class="flex flex-col gap-gutter-sm">
+                    <span class="font-label text-label-lg text-warning" data-design-text-token="label-lg">Improvement Suggestion</span>
+                    <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">
+                      Address Redis failover behavior—explain whether the gateway fails open or closed during a cache outage.
+                    </p>
+                  </div>
+                </div>
+
+                <div class="flex flex-col gap-gutter-sm pt-gutter-md border-t border-outline-variant/50">
+                  <div class="flex items-center justify-between">
+                    <span class="font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Technical Accuracy</span>
+                    <span class="font-label text-label-sm text-on-surface tabular-nums" data-design-text-token="label-sm">90%</span>
+                  </div>
+                  <div class="h-2 rounded-full bg-surface-container-high overflow-hidden">
+                    <div class="h-full w-11/12 rounded-full bg-accent"></div>
+                  </div>
+                  <div class="flex items-center justify-between pt-1">
+                    <span class="font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Communication Clarity</span>
+                    <span class="font-label text-label-sm text-on-surface tabular-nums" data-design-text-token="label-sm">86%</span>
+                  </div>
+                  <div class="h-2 rounded-full bg-surface-container-high overflow-hidden">
+                    <div class="h-full w-10/12 rounded-full bg-primary-soft"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 7. PRICING (2 cards side by side) -->
+      <section id="pricing" class="max-w-5xl mx-auto px-gutter-lg py-section">
+        <div class="flex flex-col items-center text-center gap-gutter-md mb-12">
+          <h2 class="font-headline text-headline-lg-mobile md:text-headline-lg text-on-surface" data-design-text-token="headline-lg">
+            Simple, Transparent Pricing
+          </h2>
+          <p class="font-body text-body-lg text-on-surface-variant max-w-prose" data-design-text-token="body-lg">
+            Start with the Free Plan or upgrade for unlimited sessions and detailed PDF reports.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-gutter-xl items-stretch">
+          <!-- Free Plan -->
+          <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="h-full flex flex-col justify-between gap-gutter-xl p-gutter-xl rounded-xl bg-surface-container/80 backdrop-blur-md border border-outline-variant/70 hover:border-primary/50 hover:-translate-y-0.5 transition-all duration-state-change ease-state-change">
+            <div class="flex flex-col gap-gutter-lg">
+              <header class="flex flex-col gap-gutter-sm">
+                <span class="font-label text-label-lg text-on-surface-variant uppercase tracking-wider" data-design-text-token="label-lg">Free Plan</span>
+                <div class="flex items-baseline gap-gutter-xs">
+                  <span class="font-display text-headline-lg-mobile md:text-headline-lg text-on-surface tabular-nums" data-design-text-token="headline-lg">₹0</span>
+                </div>
+              </header>
+
+              <ul class="flex flex-col gap-gutter-md">
+                <li class="flex items-center gap-gutter-sm">
+                  <span class="material-symbols-outlined text-success text-title-md" aria-hidden="true">check_circle</span>
+                  <span class="font-body text-body-md text-on-surface" data-design-text-token="body-md">3 interview sessions per month</span>
+                </li>
+                <li class="flex items-center gap-gutter-sm">
+                  <span class="material-symbols-outlined text-success text-title-md" aria-hidden="true">check_circle</span>
+                  <span class="font-body text-body-md text-on-surface" data-design-text-token="body-md">Basic AI feedback</span>
+                </li>
+                <li class="flex items-center gap-gutter-sm">
+                  <span class="material-symbols-outlined text-success text-title-md" aria-hidden="true">check_circle</span>
+                  <span class="font-body text-body-md text-on-surface" data-design-text-token="body-md">Essential interview roles</span>
+                </li>
+                <li class="flex items-center gap-gutter-sm">
+                  <span class="material-symbols-outlined text-success text-title-md" aria-hidden="true">check_circle</span>
+                  <span class="font-body text-body-md text-on-surface" data-design-text-token="body-md">Progress tracking</span>
+                </li>
+              </ul>
+            </div>
+
+            <footer>
+              <button data-component-id="button-secondary-card" data-component-type="button" data-component-variant="secondary" type="button" class="w-full inline-flex items-center justify-center px-6 py-3.5 rounded-md bg-surface-container-high border border-outline-variant text-on-surface font-label hover:border-primary active:scale-95 transition-all duration-state-change ease-state-change focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
+                <span class="font-label text-label-lg" data-design-text-token="label-lg">Start Practicing Free</span>
+              </button>
+            </footer>
+          </article>
+
+          <!-- Premium Plan -->
+          <article data-component-id="card-action-featured" data-component-type="card" data-component-variant="action" class="relative h-full flex flex-col justify-between gap-gutter-xl p-gutter-xl rounded-xl bg-surface-container/90 backdrop-blur-md border border-primary cta-glow hover:-translate-y-0.5 transition-all duration-state-change ease-state-change">
+            <div class="flex flex-col gap-gutter-lg">
+              <header class="flex flex-col gap-gutter-sm">
+                <div class="flex items-center justify-between gap-gutter-md">
+                  <span class="font-label text-label-lg text-accent-soft uppercase tracking-wider" data-design-text-token="label-lg">Premium Plan</span>
+                  <span data-component-id="badge-popular" data-component-type="badge" data-component-variant="status" role="status" class="inline-flex items-center px-3 py-1 rounded-full bg-primary text-on-primary font-label">
+                    <span class="font-label text-label-sm" data-design-text-token="label-sm">Most Popular</span>
+                  </span>
+                </div>
+                <div class="flex items-baseline gap-gutter-xs">
+                  <span class="font-display text-headline-lg-mobile md:text-headline-lg text-on-surface tabular-nums" data-design-text-token="headline-lg">₹299</span>
+                  <span class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">/month</span>
+                </div>
+              </header>
+
+              <ul class="flex flex-col gap-gutter-md">
+                <li class="flex items-center gap-gutter-sm">
+                  <span class="material-symbols-outlined text-accent text-title-md" aria-hidden="true">check_circle</span>
+                  <span class="font-body text-body-md text-on-surface" data-design-text-token="body-md">Unlimited interview sessions</span>
+                </li>
+                <li class="flex items-center gap-gutter-sm">
+                  <span class="material-symbols-outlined text-accent text-title-md" aria-hidden="true">check_circle</span>
+                  <span class="font-body text-body-md text-on-surface" data-design-text-token="body-md">PDF interview reports</span>
+                </li>
+                <li class="flex items-center gap-gutter-sm">
+                  <span class="material-symbols-outlined text-accent text-title-md" aria-hidden="true">check_circle</span>
+                  <span class="font-body text-body-md text-on-surface" data-design-text-token="body-md">Advanced and hard questions</span>
+                </li>
+                <li class="flex items-center gap-gutter-sm">
+                  <span class="material-symbols-outlined text-accent text-title-md" aria-hidden="true">check_circle</span>
+                  <span class="font-body text-body-md text-on-surface" data-design-text-token="body-md">Priority support</span>
+                </li>
+              </ul>
+            </div>
+
+            <footer>
+              <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="w-full inline-flex items-center justify-center px-6 py-3.5 rounded-md bg-primary text-on-primary font-label hover:bg-primary-soft active:scale-95 transition-all duration-state-change ease-state-change cta-glow focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
+                <span class="font-label text-label-lg" data-design-text-token="label-lg">Upgrade to Premium</span>
+              </button>
+            </footer>
+          </article>
+        </div>
+      </section>
+
+      <!-- 8. TESTIMONIALS (3 clearly marked sample cards) -->
+      <section class="bg-surface-container-low/70 border-y border-outline-variant/50">
+        <div class="max-w-6xl mx-auto px-gutter-lg py-section">
+          <div class="flex flex-col items-center text-center gap-gutter-sm mb-12">
+            <h2 class="font-headline text-headline-lg-mobile md:text-headline-lg text-on-surface" data-design-text-token="headline-lg">
+              Loved by Candidates Landing Offers
+            </h2>
+            <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">
+              Sample candidate feedback shown for layout preview
+            </p>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-gutter-lg items-stretch">
+            <!-- Sample Testimonial 1 -->
+            <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full flex flex-col justify-between gap-gutter-lg p-gutter-lg rounded-lg bg-surface-container/75 backdrop-blur-md border border-outline-variant/60 hover:border-primary/40 hover:-translate-y-0.5 transition-all duration-state-change ease-state-change">
+              <div class="flex flex-col gap-gutter-md">
+                <div class="flex items-center justify-between gap-gutter-sm">
+                  <span class="font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Sample Review</span>
+                  <span class="material-symbols-outlined text-primary-soft text-title-md" aria-hidden="true">format_quote</span>
+                </div>
+                <p class="font-body text-body-md text-on-surface" data-design-text-token="body-md">&#34;Practicing out loud with the AI interviewer helped me structure my system design answers clearly.&#34;</p>
+              </div>
+              <footer class="flex items-center gap-gutter-sm pt-2 border-t border-outline-variant/50">
+                <div class="w-10 h-10 shrink-0 rounded-full bg-primary-container text-on-primary-container flex items-center justify-center font-label text-label-sm">RS</div>
+                <div class="flex flex-col">
+                  <span class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Rahul S.</span>
+                  <span class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Software Engineer (Sample)</span>
+                </div>
+              </footer>
+            </article>
+
+            <!-- Sample Testimonial 2 -->
+            <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full flex flex-col justify-between gap-gutter-lg p-gutter-lg rounded-lg bg-surface-container/75 backdrop-blur-md border border-outline-variant/60 hover:border-primary/40 hover:-translate-y-0.5 transition-all duration-state-change ease-state-change">
+              <div class="flex flex-col gap-gutter-md">
+                <div class="flex items-center justify-between gap-gutter-sm">
+                  <span class="font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Sample Review</span>
+                  <span class="material-symbols-outlined text-accent-soft text-title-md" aria-hidden="true">format_quote</span>
+                </div>
+                <p class="font-body text-body-md text-on-surface" data-design-text-token="body-md">&#34;Seeing the live transcript and instant score breakdown right after each question made practice focused.&#34;</p>
+              </div>
+              <footer class="flex items-center gap-gutter-sm pt-2 border-t border-outline-variant/50">
+                <div class="w-10 h-10 shrink-0 rounded-full bg-accent-container text-on-accent-container flex items-center justify-center font-label text-label-sm">PM</div>
+                <div class="flex flex-col">
+                  <span class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Priya M.</span>
+                  <span class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Frontend Developer (Sample)</span>
+                </div>
+              </footer>
+            </article>
+
+            <!-- Sample Testimonial 3 -->
+            <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full flex flex-col justify-between gap-gutter-lg p-gutter-lg rounded-lg bg-surface-container/75 backdrop-blur-md border border-outline-variant/60 hover:border-primary/40 hover:-translate-y-0.5 transition-all duration-state-change ease-state-change">
+              <div class="flex flex-col gap-gutter-md">
+                <div class="flex items-center justify-between gap-gutter-sm">
+                  <span class="font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Sample Review</span>
+                  <span class="material-symbols-outlined text-success text-title-md" aria-hidden="true">format_quote</span>
+                </div>
+                <p class="font-body text-body-md text-on-surface" data-design-text-token="body-md">&#34;Reviewing my previous sessions on the dashboard showed me exactly which topics to revisit.&#34;</p>
+              </div>
+              <footer class="flex items-center gap-gutter-sm pt-2 border-t border-outline-variant/50">
+                <div class="w-10 h-10 shrink-0 rounded-full bg-success-container text-on-success-container flex items-center justify-center font-label text-label-sm">AK</div>
+                <div class="flex flex-col">
+                  <span class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Arjun K.</span>
+                  <span class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">CS Graduate (Sample)</span>
+                </div>
+              </footer>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- 9. FAQ (accordion, 5 questions) -->
+      <section id="faq" class="max-w-3xl mx-auto px-gutter-lg py-section">
+        <div class="flex flex-col items-center text-center gap-gutter-md mb-12">
+          <h2 class="font-headline text-headline-lg-mobile md:text-headline-lg text-on-surface" data-design-text-token="headline-lg">
+            Frequently Asked Questions
+          </h2>
+        </div>
+
+        <div data-component-id="accordion-group" data-component-type="accordion" data-component-variant="group" class="flex flex-col gap-gutter-md">
+          <details name="faq-group" open class="group rounded-lg bg-surface-container/75 backdrop-blur-md border border-outline-variant/60 open:border-primary/50 transition-colors duration-state-change ease-state-change">
+            <summary class="flex items-center justify-between gap-gutter-md p-gutter-lg cursor-pointer list-none select-none">
+              <span class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Is it really free to start?</span>
+              <span class="material-symbols-outlined text-on-surface-variant group-open:rotate-180 group-open:text-primary-soft transition-transform duration-state-change ease-state-change" aria-hidden="true">expand_more</span>
+            </summary>
+            <div class="px-gutter-lg pb-gutter-lg">
+              <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Yes. The Free Plan includes 3 interview sessions per month with basic AI feedback, essential interview roles, and progress tracking at ₹0.</p>
+            </div>
+          </details>
+
+          <details name="faq-group" class="group rounded-lg bg-surface-container/75 backdrop-blur-md border border-outline-variant/60 open:border-primary/50 transition-colors duration-state-change ease-state-change">
+            <summary class="flex items-center justify-between gap-gutter-md p-gutter-lg cursor-pointer list-none select-none">
+              <span class="font-title text-title-md text-on-surface" data-design-text-token="title-md">How does the AI interview work?</span>
+              <span class="material-symbols-outlined text-on-surface-variant group-open:rotate-180 group-open:text-primary-soft transition-transform duration-state-change ease-state-change" aria-hidden="true">expand_more</span>
+            </summary>
+            <div class="px-gutter-lg pb-gutter-lg">
+              <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Choose your role, difficulty, and question count. The AI avatar asks questions aloud, transcribes your spoken answers in real time, and evaluates each response.</p>
+            </div>
+          </details>
+
+          <details name="faq-group" class="group rounded-lg bg-surface-container/75 backdrop-blur-md border border-outline-variant/60 open:border-primary/50 transition-colors duration-state-change ease-state-change">
+            <summary class="flex items-center justify-between gap-gutter-md p-gutter-lg cursor-pointer list-none select-none">
+              <span class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Can I practice specific job roles?</span>
+              <span class="material-symbols-outlined text-on-surface-variant group-open:rotate-180 group-open:text-primary-soft transition-transform duration-state-change ease-state-change" aria-hidden="true">expand_more</span>
+            </summary>
+            <div class="px-gutter-lg pb-gutter-lg">
+              <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Yes. You can practice dedicated tracks for Frontend Developer, Backend Developer, Full Stack Developer, System Design, and HR &amp; Behavioral interviews.</p>
+            </div>
+          </details>
+
+          <details name="faq-group" class="group rounded-lg bg-surface-container/75 backdrop-blur-md border border-outline-variant/60 open:border-primary/50 transition-colors duration-state-change ease-state-change">
+            <summary class="flex items-center justify-between gap-gutter-md p-gutter-lg cursor-pointer list-none select-none">
+              <span class="font-title text-title-md text-on-surface" data-design-text-token="title-md">How is my answer evaluated?</span>
+              <span class="material-symbols-outlined text-on-surface-variant group-open:rotate-180 group-open:text-primary-soft transition-transform duration-state-change ease-state-change" aria-hidden="true">expand_more</span>
+            </summary>
+            <div class="px-gutter-lg pb-gutter-lg">
+              <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Each spoken response is scored on technical accuracy and communication clarity, paired with a summary of your strengths and specific improvement suggestions.</p>
+            </div>
+          </details>
+
+          <details name="faq-group" class="group rounded-lg bg-surface-container/75 backdrop-blur-md border border-outline-variant/60 open:border-primary/50 transition-colors duration-state-change ease-state-change">
+            <summary class="flex items-center justify-between gap-gutter-md p-gutter-lg cursor-pointer list-none select-none">
+              <span class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Can I review my previous interviews?</span>
+              <span class="material-symbols-outlined text-on-surface-variant group-open:rotate-180 group-open:text-primary-soft transition-transform duration-state-change ease-state-change" aria-hidden="true">expand_more</span>
+            </summary>
+            <div class="px-gutter-lg pb-gutter-lg">
+              <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Yes. Your Progress Dashboard stores past session scores and feedback, and Premium Plan users can also export full PDF interview reports.</p>
+            </div>
+          </details>
+        </div>
+      </section>
+
+      <!-- 10. FINAL CTA -->
+      <section class="hero-animated-bg border-t border-outline-variant/50">
+        <div class="max-w-4xl mx-auto px-gutter-lg py-section text-center flex flex-col items-center gap-gutter-lg">
+          <h2 class="font-display text-headline-lg-mobile md:text-headline-lg text-on-surface text-balance" data-design-text-token="headline-lg">
+            Your Next Interview Starts Here
+          </h2>
+          <p class="font-body text-body-lg text-on-surface-variant max-w-prose text-pretty" data-design-text-token="body-lg">
+            Practice smarter, improve your confidence, and prepare for your next opportunity.
+          </p>
+          <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="inline-flex items-center justify-center gap-gutter-sm px-6 py-3.5 rounded-md bg-primary text-on-primary font-label hover:bg-primary-soft active:scale-95 transition-all duration-state-change ease-state-change cta-glow focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
+            <span class="font-label text-label-lg" data-design-text-token="label-lg">Start Practicing Free</span>
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_forward</span>
+          </button>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- 9. FOOTER -->
+    <footer class="border-t border-outline-variant/60 bg-surface">
+      <div class="max-w-6xl mx-auto px-gutter-lg py-12 flex flex-col gap-gutter-lg">
+        <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-gutter-lg">
+          <div class="flex flex-col gap-gutter-xs">
+            <div class="flex items-center gap-gutter-sm">
+              <div class="w-8 h-8 rounded-md bg-primary text-on-primary flex items-center justify-center">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">psychology</span>
+              </div>
+              <span class="font-headline text-title-md text-on-surface" data-design-text-token="title-md">InterviewMentor AI</span>
+            </div>
+            <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Practice smarter. Interview better.</p>
+          </div>
+
+          <nav aria-label="Footer navigation" class="flex flex-wrap items-center gap-gutter-lg">
+            <a href="#features" class="font-label text-label-lg text-on-surface-variant hover:text-on-surface transition-colors duration-state-change ease-state-change" data-design-text-token="label-lg">Features</a>
+            <a href="#pricing" class="font-label text-label-lg text-on-surface-variant hover:text-on-surface transition-colors duration-state-change ease-state-change" data-design-text-token="label-lg">Pricing</a>
+            <a href="#how-it-works" class="font-label text-label-lg text-on-surface-variant hover:text-on-surface transition-colors duration-state-change ease-state-change" data-design-text-token="label-lg">Blog</a>
+            <a href="#faq" class="font-label text-label-lg text-on-surface-variant hover:text-on-surface transition-colors duration-state-change ease-state-change" data-design-text-token="label-lg">Contact</a>
+          </nav>
+
+          <div class="flex items-center gap-gutter-md">
+            <a href="#github" aria-label="GitHub" class="w-9 h-9 rounded-md bg-surface-container border border-outline-variant/60 flex items-center justify-center text-on-surface-variant hover:text-on-surface hover:border-primary transition-colors duration-state-change ease-state-change">
+              <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"></path></svg>
+            </a>
+            <a href="#twitter" aria-label="Twitter" class="w-9 h-9 rounded-md bg-surface-container border border-outline-variant/60 flex items-center justify-center text-on-surface-variant hover:text-on-surface hover:border-primary transition-colors duration-state-change ease-state-change">
+              <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"></path></svg>
+            </a>
+            <a href="#linkedin" aria-label="LinkedIn" class="w-9 h-9 rounded-md bg-surface-container border border-outline-variant/60 flex items-center justify-center text-on-surface-variant hover:text-on-surface hover:border-primary transition-colors duration-state-change ease-state-change">
+              <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 3a2 2 0 012 2v14a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h14m-.5 15.5v-5.3a3.26 3.26 0 00-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 011.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 001.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 00-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z"></path></svg>
+            </a>
+          </div>
+        </div>
+
+        <div class="pt-gutter-lg border-t border-outline-variant/50 flex flex-col sm:flex-row items-center justify-between gap-gutter-md">
+          <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Copyright © 2025 InterviewMentor AI</p>
+        </div>
+      </div>
+    </footer>
+
+  </div>
+
+  <script>
+    (function () {
+      var micBtn = document.getElementById('hero-mic-toggle');
+      var micIcon = document.getElementById('hero-mic-icon');
+      if (micBtn && micIcon) {
+        micBtn.addEventListener('click', function () {
+          var muted = micIcon.textContent.trim() === 'mic_off';
+          micIcon.textContent = muted ? 'mic' : 'mic_off';
+        });
+      }
+
+      var roleButtons = document.querySelectorAll('#roles button');
+      roleButtons.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          roleButtons.forEach(function (other) {
+            other.classList.remove('bg-primary-container/60', 'border-primary', 'ring-2', 'ring-primary/40');
+            other.classList.add('bg-surface-container/80', 'border-outline-variant/70');
+          });
+          btn.classList.remove('bg-surface-container/80', 'border-outline-variant/70');
+          btn.classList.add('bg-primary-container/60', 'border-primary', 'ring-2', 'ring-primary/40');
+        });
+      });
+    })();
+  </script>
+
+
+</body></html>

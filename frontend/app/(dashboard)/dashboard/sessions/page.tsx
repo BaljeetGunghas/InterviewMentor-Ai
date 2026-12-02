@@ -3,8 +3,9 @@
 import { useState } from "react";
 import Link from "next/link";
 import { Search, Trophy, Video } from "lucide-react";
-import { ALL_DIFFS, ALL_ROLES } from "@/lib/constants";
+import { ALL_DIFFS } from "@/lib/constants";
 import { Dropdown } from "@/components/ui/Dropdown";
+import { useRoles } from "@/hooks/useRoles";
 
 const SESSIONS = [
   { id: "1", role: "Frontend Developer", difficulty: "Medium", date: "2 Dec 2026",  score: 88, status: "Completed" },
@@ -35,9 +36,10 @@ export default function SessionsPage() {
   const [search, setSearch] = useState("");
   const [role, setRole]     = useState("");
   const [diff, setDiff]     = useState("");
+  const { allRoleOptions }  = useRoles();
 
   const filtered = SESSIONS.filter(s =>
-    (!role || s.role === ALL_ROLES.find(r => r.value === role)?.label) &&
+    (!role || s.role === allRoleOptions.find(r => r.value === role)?.label) &&
     (!diff || s.difficulty === ALL_DIFFS.find(d => d.value === diff)?.label) &&
     s.role.toLowerCase().includes(search.toLowerCase())
   );
@@ -63,7 +65,7 @@ export default function SessionsPage() {
             className="w-full h-10 pl-9 pr-4 rounded-xl bg-[#1E293B] border border-slate-700 hover:border-slate-600 focus:border-[#7C3AED] focus:ring-2 focus:ring-[#7C3AED]/30 text-slate-100 text-sm placeholder:text-slate-500 outline-none transition-all" />
         </div>
 
-        <Dropdown value={role} onChange={setRole} options={ALL_ROLES} placeholder="All Roles" />
+        <Dropdown value={role} onChange={setRole} options={allRoleOptions} placeholder="All Roles" />
         <Dropdown value={diff} onChange={setDiff} options={ALL_DIFFS} placeholder="All Difficulties" />
 
         {(role || diff || search) && (

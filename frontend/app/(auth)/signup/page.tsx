@@ -9,11 +9,12 @@ import { InputField } from "@/components/auth/InputField";
 import { Dropdown } from "@/components/ui/Dropdown";
 import { AuthRedirect } from "@/components/AuthRedirect";
 import { useAuthStore } from "@/store/authStore";
-import { ROLES } from "@/lib/constants";
+import { useRoles } from "@/hooks/useRoles";
 
 export default function SignupPage() {
   const router = useRouter();
   const setAuth = useAuthStore((s) => s.setAuth);
+  const { roleOptions } = useRoles();
 
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -85,7 +86,7 @@ export default function SignupPage() {
 
         <div className="flex flex-col gap-1.5">
           <label htmlFor="role" className="text-sm font-medium text-slate-300">Target Job Role</label>
-          <Dropdown id="role" value={role} onChange={setRole} options={ROLES} />
+          <Dropdown id="role" value={role} onChange={setRole} options={roleOptions} />
         </div>
 
         <InputField label="Password" id="password" type="password" placeholder="Min. 8 characters"

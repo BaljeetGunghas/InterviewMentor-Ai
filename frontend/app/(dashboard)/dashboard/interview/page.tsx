@@ -3,14 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowRight, Clock, Loader2, Mic, Shield, Sparkles, Zap } from "lucide-react";
-
-const ROLES = [
-  { value: "frontend",     label: "Frontend Developer",  desc: "React, CSS, JS, performance" },
-  { value: "backend",      label: "Backend Developer",   desc: "APIs, databases, architecture" },
-  { value: "fullstack",    label: "Full Stack",           desc: "End-to-end system design" },
-  { value: "systemdesign", label: "System Design",        desc: "Scalability, distributed systems" },
-  { value: "hr",           label: "HR & Behavioral",      desc: "Soft skills, situational questions" },
-];
+import { useRoles } from "@/hooks/useRoles";
 
 const DIFFICULTIES = [
   { value: "easy",   label: "Easy",   color: "text-[#10B981] border-[#10B981]/40 bg-[#10B981]/10", desc: "Fundamentals & basics" },
@@ -22,12 +15,13 @@ const COUNTS = [5, 10, 15];
 
 export default function NewInterviewPage() {
   const router = useRouter();
+  const { roles } = useRoles();
   const [role, setRole]       = useState("fullstack");
   const [difficulty, setDiff] = useState("medium");
   const [count, setCount]     = useState(5);
   const [loading, setLoading] = useState(false);
 
-  const selectedRole = ROLES.find(r => r.value === role)!;
+  const selectedRole = roles.find(r => r.value === role) ?? { label: "Full Stack", description: "" };
   const selectedDiff = DIFFICULTIES.find(d => d.value === difficulty)!;
 
   const start = async () => {
@@ -65,14 +59,14 @@ export default function NewInterviewPage() {
           <div className="rounded-2xl bg-[#1E293B] border border-slate-700/80 p-6 flex flex-col gap-4">
             <h3 className="text-sm font-semibold text-slate-100">Select Role</h3>
             <div className="grid grid-cols-2 lg:grid-cols-3 gap-3">
-              {ROLES.map((r) => (
+              {roles.map((r) => (
                 <button key={r.value} onClick={() => setRole(r.value)}
                   className={`flex flex-col gap-1 text-left px-4 py-3 rounded-xl border transition-all
                     ${role === r.value
                       ? "bg-[#7C3AED]/15 border-[#7C3AED] text-slate-50"
                       : "bg-[#0F172A]/60 border-slate-700 text-slate-300 hover:border-slate-500"}`}>
-                  <span className="text-sm font-semibold">{r.label}</span>
-                  <span className="text-xs text-slate-500">{r.desc}</span>
+                  <span className="text-sm font-semibold">{r.icon} {r.label}</span>
+                  <span className="text-xs text-slate-500">{r.description}</span>
                 </button>
               ))}
             </div>

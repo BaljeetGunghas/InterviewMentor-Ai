@@ -7,10 +7,11 @@ import Link from "next/link";
 import { InputField } from "@/components/auth/InputField";
 import { Dropdown } from "@/components/ui/Dropdown";
 import { useAuthStore } from "@/store/authStore";
-import { ROLES } from "@/lib/constants";
+import { useRoles } from "@/hooks/useRoles";
 
 export default function ProfilePage() {
   const { user, updateUser } = useAuthStore();
+  const { roles, roleOptions } = useRoles();
   const fileRef = useRef<HTMLInputElement>(null);
 
   const [name, setName]           = useState(user?.name ?? "");
@@ -218,7 +219,7 @@ export default function ProfilePage() {
 
             <div className="flex flex-col gap-1.5">
               <label className="text-sm font-medium text-slate-300">Target Job Role</label>
-              <Dropdown value={role} onChange={setRole} options={ROLES} />
+              <Dropdown value={role} onChange={setRole} options={roleOptions} />
             </div>
 
             <button onClick={saveProfile} disabled={saving}
@@ -292,7 +293,7 @@ export default function ProfilePage() {
               { label: "Member since",   value: "Dec 2026" },
               { label: "Account type",   value: user?.plan === "premium" ? "Premium" : "Free" },
               { label: "Email status",   value: user?.isVerified ? "✓ Verified" : "⚠ Unverified" },
-              { label: "Preferred role", value: ROLES.find(r => r.value === role)?.label ?? "Full Stack" },
+              { label: "Preferred role", value: roles.find(r => r.value === role)?.label ?? "Full Stack" },
             ].map(({ label, value }) => (
               <div key={label} className="flex items-center justify-between py-2 border-b border-slate-800 last:border-0">
                 <span className="text-xs text-slate-500">{label}</span>

@@ -13,6 +13,8 @@ app.use(express.json());
 
 // Routes
 app.use('/api/auth', require('./routes/auth'));
+app.use('/api/plans', require('./routes/plans'));
+app.use('/api/roles', require('./routes/roles'));
 app.use('/api/interview', require('./routes/interview'));
 app.use('/api/sessions', require('./routes/sessions'));
 app.use('/api/user', require('./routes/user'));

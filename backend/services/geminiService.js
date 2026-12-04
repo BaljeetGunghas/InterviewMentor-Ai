@@ -1,4 +1,5 @@
 const Groq = require('groq-sdk');
+const { SYSTEM_PROMPT } = require('../utils/prompts');
 
 const groq  = new Groq({ apiKey: process.env.GROQ_API_KEY });
 const MODEL = process.env.GROQ_MODEL || 'llama-3.3-70b-versatile';
@@ -17,7 +18,10 @@ const ROLE_LABELS = {
 const generateRaw = async (prompt) => {
   const res = await groq.chat.completions.create({
     model: MODEL,
-    messages: [{ role: 'user', content: prompt }],
+    messages: [
+      { role: 'system', content: SYSTEM_PROMPT },
+      { role: 'user',   content: prompt },
+    ],
     temperature: 0.7,
   });
 

@@ -32,10 +32,11 @@ export function TopBar({ onMenuClick }: TopBarProps) {
         <button className="relative text-slate-400 hover:text-slate-100 transition-colors">
           <Bell className="w-5 h-5" />
         </button>
-        <div className="w-8 h-8 rounded-full bg-[#7C3AED]/30 border border-[#7C3AED]/50 flex items-center justify-center">
-          <span className="text-xs font-bold text-[#A476FF]">
-            {user?.name?.charAt(0).toUpperCase() ?? "U"}
-          </span>
+        <div className="w-8 h-8 rounded-full bg-[#7C3AED]/30 border border-[#7C3AED]/50 flex items-center justify-center overflow-hidden">
+          {user?.avatar
+            ? <img src={user.avatar} alt={user.name} className="w-full h-full object-cover" />
+            : <span className="text-xs font-bold text-[#A476FF]">{user?.name?.charAt(0).toUpperCase() ?? "U"}</span>
+          }
         </div>
       </div>
     </header>

@@ -1,21 +1,23 @@
 "use client";
 
 import { useRef, useState, useEffect } from "react";
-import { Camera, CheckCircle2, Crown, Loader2, Mail, Save, Shield, Trophy, Video } from "lucide-react";
+import { AlertTriangle, Camera, CheckCircle2, Crown, Loader2, Mail, Save, Shield, Trash2, Trophy, Video } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { InputField } from "@/components/auth/InputField";
 import { Dropdown } from "@/components/ui/Dropdown";
 import { useAuthStore } from "@/store/authStore";
 import { useRoles } from "@/hooks/useRoles";
 
 export default function ProfilePage() {
-  const { user, updateUser } = useAuthStore();
+  const { user, updateUser, logout } = useAuthStore();
+  const router = useRouter();
   const { roles, roleOptions } = useRoles();
   const fileRef = useRef<HTMLInputElement>(null);
 
   const [name, setName]           = useState(user?.name ?? "");
-  const [email]                   = useState(user?.email ?? "");
+  const [email, setEmail]         = useState(user?.email ?? "");
   const [role, setRole]           = useState(user?.role ?? "fullstack");
   const [saving, setSaving]       = useState(false);
   const [saved, setSaved]         = useState(false);
@@ -34,8 +36,16 @@ export default function ProfilePage() {
   const [pwdSaving, setPwdSaving] = useState(false);
   const [pwdSaved, setPwdSaved]   = useState(false);
 
-  // Reset all transient state when user switches
+  const [dangerAction, setDangerAction] = useState<"deactivate" | "delete" | null>(null);
+  const [dangerLoading, setDangerLoading] = useState(false);
+  const [dangerConfirm, setDangerConfirm] = useState("");
+
+  // Sync form fields + reset transient state when user changes / hydrates
   useEffect(() => {
+    if (!user) return;
+    setName(user.name ?? "");
+    setEmail(user.email ?? "");
+    setRole(user.role ?? "fullstack");
     setResendSent(false);
     setResendError("");
     setSaved(false);
@@ -114,6 +124,24 @@ export default function ProfilePage() {
       });
       if (res.ok) { setCurPwd(""); setNewPwd(""); setConfPwd(""); setPwdSaved(true); setTimeout(() => setPwdSaved(false), 2000); }
     } finally { setPwdSaving(false); }
+  };
+
+  const handleDangerAction = async () => {
+    if (dangerAction === "delete" && dangerConfirm !== "DELETE") return;
+    setDangerLoading(true);
+    try {
+      const url = dangerAction === "deactivate"
+        ? `${process.env.NEXT_PUBLIC_API_URL}/api/auth/deactivate`
+        : `${process.env.NEXT_PUBLIC_API_URL}/api/auth/account`;
+      const method = dangerAction === "deactivate" ? "PATCH" : "DELETE";
+      const res = await fetch(url, { method, headers: { Authorization: `Bearer ${token()}` } });
+      if (!res.ok) throw new Error((await res.json()).message);
+      logout();
+      window.location.href = "/login";
+    } catch (err: unknown) {
+      alert(err instanceof Error ? err.message : "Something went wrong");
+      setDangerLoading(false);
+    }
   };
 
   const usedPct = Math.min(100, ((user?.sessionsUsed ?? 0) / (user?.sessionsLimit ?? 3)) * 100);
@@ -268,6 +296,23 @@ export default function ProfilePage() {
             <div className="text-sm text-slate-400">
               {user?.plan === "premium" ? "Premium — Unlimited interviews + PDF reports" : "Free — 3 interviews/month"}
             </div>
+            {user?.plan === "premium" && user?.planExpiresAt && (() => {
+              const exp = new Date(user.planExpiresAt);
+              const daysLeft = Math.ceil((exp.getTime() - Date.now()) / (1000 * 60 * 60 * 24));
+              const isExpiringSoon = daysLeft <= 7;
+              return (
+                <div className={`flex items-center justify-between rounded-xl px-4 py-3 border text-sm
+                  ${isExpiringSoon
+                    ? "bg-amber-500/10 border-amber-500/30 text-amber-400"
+                    : "bg-emerald-500/10 border-emerald-500/20 text-emerald-400"}`}>
+                  <span>{isExpiringSoon ? "⚠ Expiring soon" : "✓ Active until"}</span>
+                  <span className="font-semibold tabular-nums">
+                    {exp.toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}
+                    {" "}·{" "}{daysLeft} day{daysLeft !== 1 ? "s" : ""} left
+                  </span>
+                </div>
+              );
+            })()}
             {user?.plan === "free" && (
               <>
                 <div className="flex flex-col gap-1.5">
@@ -303,6 +348,77 @@ export default function ProfilePage() {
           </div>
         </div>
       </div>
+
+      {/* Danger Zone */}
+      <div className="rounded-2xl bg-[#1E293B] border border-red-900/40 p-6 flex flex-col gap-4">
+        <div className="flex items-center gap-2">
+          <AlertTriangle className="w-4 h-4 text-red-400" />
+          <h3 className="text-base font-semibold text-red-400">Danger Zone</h3>
+        </div>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <div className="rounded-xl border border-slate-700/80 p-4 flex flex-col gap-2">
+            <div className="text-sm font-semibold text-slate-200">Deactivate Account</div>
+            <div className="text-xs text-slate-500">Temporarily disable your account. You can reactivate anytime via a link sent to your email from the login page.</div>
+            <button onClick={() => { setDangerAction("deactivate"); setDangerConfirm(""); }}
+              className="mt-1 self-start px-3 py-1.5 rounded-lg border border-amber-500/40 text-amber-400 hover:bg-amber-500/10 text-xs font-semibold transition-all">
+              Deactivate
+            </button>
+          </div>
+          <div className="rounded-xl border border-red-900/40 p-4 flex flex-col gap-2">
+            <div className="text-sm font-semibold text-slate-200">Delete Account</div>
+            <div className="text-xs text-slate-500">Permanently delete your account, sessions, and all data. This cannot be undone.</div>
+            <button onClick={() => { setDangerAction("delete"); setDangerConfirm(""); }}
+              className="mt-1 self-start inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-red-500/40 text-red-400 hover:bg-red-500/10 text-xs font-semibold transition-all">
+              <Trash2 className="w-3.5 h-3.5" /> Delete
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {/* Confirm Modal */}
+      {dangerAction && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm px-4">
+          <div className="w-full max-w-sm rounded-2xl bg-[#1E293B] border border-slate-700 p-6 flex flex-col gap-5 shadow-2xl">
+            <div className="flex items-center gap-3">
+              <div className={`w-10 h-10 rounded-full flex items-center justify-center shrink-0
+                ${dangerAction === "delete" ? "bg-red-500/15 border border-red-500/30" : "bg-amber-500/15 border border-amber-500/30"}`}>
+                {dangerAction === "delete"
+                  ? <Trash2 className="w-5 h-5 text-red-400" />
+                  : <AlertTriangle className="w-5 h-5 text-amber-400" />}
+              </div>
+              <div>
+                <div className="text-sm font-bold text-slate-100">
+                  {dangerAction === "delete" ? "Delete Account?" : "Deactivate Account?"}
+                </div>
+                <div className="text-xs text-slate-400 mt-0.5">
+                  {dangerAction === "delete" ? "This action is permanent and cannot be undone." : "You can reactivate anytime via a link sent to your email."}
+                </div>
+              </div>
+            </div>
+            {dangerAction === "delete" && (
+              <div className="flex flex-col gap-1.5">
+                <label className="text-xs text-slate-400">Type <span className="font-bold text-red-400">DELETE</span> to confirm</label>
+                <input
+                  value={dangerConfirm} onChange={e => setDangerConfirm(e.target.value)}
+                  placeholder="DELETE"
+                  className="w-full px-3 py-2 rounded-lg bg-[#0F172A] border border-slate-700 text-slate-100 text-sm placeholder-slate-600 focus:outline-none focus:border-red-500/60"
+                />
+              </div>
+            )}
+            <div className="flex gap-3">
+              <button onClick={() => setDangerAction(null)} disabled={dangerLoading}
+                className="flex-1 px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 text-sm font-semibold transition-all">
+                Cancel
+              </button>
+              <button onClick={handleDangerAction} disabled={dangerLoading || (dangerAction === "delete" && dangerConfirm !== "DELETE")}
+                className={`flex-1 px-4 py-2.5 rounded-xl text-white text-sm font-semibold transition-all disabled:opacity-50 flex items-center justify-center gap-2
+                  ${dangerAction === "delete" ? "bg-red-600 hover:bg-red-500" : "bg-amber-600 hover:bg-amber-500"}`}>
+                {dangerLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : dangerAction === "delete" ? "Delete Forever" : "Deactivate"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

@@ -80,10 +80,11 @@ export function Sidebar() {
       {/* User + Logout */}
       <div className="border-t border-slate-700/60 px-2 py-3 flex flex-col gap-1">
         <div className={`flex items-center gap-3 px-3 py-2 rounded-xl ${collapsed ? "justify-center" : ""}`}>
-          <div className="w-8 h-8 rounded-full bg-[#7C3AED]/30 border border-[#7C3AED]/50 flex items-center justify-center shrink-0">
-            <span className="text-xs font-bold text-[#A476FF]">
-              {user?.name?.charAt(0).toUpperCase() ?? "U"}
-            </span>
+          <div className="w-8 h-8 rounded-full bg-[#7C3AED]/30 border border-[#7C3AED]/50 flex items-center justify-center shrink-0 overflow-hidden">
+            {user?.avatar
+              ? <img src={user.avatar} alt={user.name} className="w-full h-full object-cover" />
+              : <span className="text-xs font-bold text-[#A476FF]">{user?.name?.charAt(0).toUpperCase() ?? "U"}</span>
+            }
           </div>
           {!collapsed && (
             <div className="flex flex-col min-w-0">

@@ -3,7 +3,7 @@ const { body, validationResult } = require('express-validator');
 const jwt = require('jsonwebtoken');
 const User = require('../models/User');
 const authMiddleware = require('../middleware/auth');
-const { sendVerificationEmail, sendPasswordResetEmail } = require('../services/emailService');
+const { sendVerificationEmail, sendPasswordResetEmail, sendReactivationEmail } = require('../services/emailService');
 
 const signToken = (id) => jwt.sign({ id }, process.env.JWT_SECRET, { expiresIn: process.env.JWT_EXPIRES_IN || '7d' });
 const signVerifyToken = (id) => jwt.sign({ id, purpose: 'verify-email' }, process.env.JWT_SECRET, { expiresIn: '24h' });
@@ -17,7 +17,7 @@ const validate = (rules) => async (req, res, next) => {
 
 const userPayload = (u) => ({
   _id: u._id, name: u.name, email: u.email,
-  role: u.role, plan: u.plan,
+  role: u.role, plan: u.plan, planExpiresAt: u.planExpiresAt,
   sessionsUsed: u.sessionsUsed, sessionsLimit: u.sessionsLimit,
   avatar: u.avatar, isVerified: u.isVerified,
 });
@@ -59,6 +59,9 @@ router.post('/login',
       const user = await User.findOne({ email });
       if (!user || !(await user.matchPassword(password))) {
         return res.status(401).json({ message: 'Invalid credentials' });
+      }
+      if (!user.isActive) {
+        return res.status(403).json({ message: 'Account deactivated', deactivated: true });
       }
       user.lastLogin = new Date();
       await user.save();
@@ -138,5 +141,65 @@ router.post('/logout', authMiddleware, (req, res) => res.json({ success: true })
 
 // GET /api/auth/me
 router.get('/me', authMiddleware, (req, res) => res.json(req.user));
+
+// POST /api/auth/request-reactivation — send reactivation email (no auth needed)
+router.post('/request-reactivation', async (req, res) => {
+  try {
+    const { email } = req.body;
+    if (!email) return res.status(400).json({ message: 'Email required' });
+    const user = await User.findOne({ email });
+    // Always return success to prevent email enumeration
+    if (!user || user.isActive) return res.json({ success: true });
+    const token = jwt.sign({ id: user._id, purpose: 'reactivate' }, process.env.JWT_SECRET, { expiresIn: '1h' });
+    await sendReactivationEmail(user.email, user.name, token);
+    res.json({ success: true });
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
+});
+
+// GET /api/auth/reactivate/:token
+router.get('/reactivate/:token', async (req, res) => {
+  try {
+    const { id, purpose } = jwt.verify(req.params.token, process.env.JWT_SECRET);
+    if (purpose !== 'reactivate') return res.status(400).json({ message: 'Invalid token' });
+    const user = await User.findByIdAndUpdate(id, { isActive: true }, { new: true });
+    if (!user) return res.status(404).json({ message: 'User not found' });
+    res.json({ success: true });
+  } catch {
+    res.status(400).json({ message: 'Token expired or invalid' });
+  }
+});
+
+// PATCH /api/auth/deactivate — disable account (reversible via support)
+router.patch('/deactivate', authMiddleware, async (req, res) => {
+  try {
+    await User.findByIdAndUpdate(req.user._id, { isActive: false });
+    res.json({ success: true });
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
+});
+
+// DELETE /api/auth/account — permanently delete account + all sessions + cloudinary avatar
+router.delete('/account', authMiddleware, async (req, res) => {
+  try {
+    const InterviewSession = require('../models/InterviewSession');
+    const Payment          = require('../models/Payment');
+    const { deleteFile }   = require('../services/cloudinaryService');
+
+    // Delete Cloudinary avatar if exists
+    if (req.user.avatarPublicId) {
+      await deleteFile(req.user.avatarPublicId).catch(() => {});
+    }
+
+    await InterviewSession.deleteMany({ user: req.user._id });
+    await Payment.deleteMany({ user: req.user._id });
+    await User.findByIdAndDelete(req.user._id);
+    res.json({ success: true });
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
+});
 
 module.exports = router;

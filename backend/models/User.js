@@ -13,6 +13,8 @@ const userSchema = new mongoose.Schema({
   role:          { type: String, default: 'fullstack' },
   preferredRole: { type: String, default: 'frontend' },
   isVerified:    { type: Boolean, default: false },
+  isActive:      { type: Boolean, default: true },
+  planExpiresAt: { type: Date, default: null },
   lastLogin:     { type: Date },
 }, { timestamps: true });
 

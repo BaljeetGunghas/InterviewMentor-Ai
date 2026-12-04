@@ -19,6 +19,9 @@ export default function LoginPage() {
   const [loading, setLoading] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [apiError, setApiError] = useState("");
+  const [deactivated, setDeactivated] = useState(false);
+  const [reactivateSent, setReactivateSent] = useState(false);
+  const [reactivating, setReactivating] = useState(false);
 
   const validate = () => {
     const e: Record<string, string> = {};
@@ -41,6 +44,7 @@ export default function LoginPage() {
         body: JSON.stringify({ email, password }),
       });
       const data = await res.json();
+      if (res.status === 403 && data.deactivated) { setDeactivated(true); return; }
       if (!res.ok) throw new Error(data.message || "Login failed");
       setAuth(data.user, data.token);
       router.push("/dashboard");
@@ -48,6 +52,20 @@ export default function LoginPage() {
       setApiError(err instanceof Error ? err.message : "Login failed");
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handleReactivate = async () => {
+    setReactivating(true);
+    try {
+      await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/auth/request-reactivation`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email }),
+      });
+      setReactivateSent(true);
+    } finally {
+      setReactivating(false);
     }
   };
 
@@ -66,6 +84,20 @@ export default function LoginPage() {
       <form onSubmit={handleSubmit} className="flex flex-col gap-5">
         {apiError && (
           <div className="rounded-xl bg-red-500/10 border border-red-500/30 text-red-400 text-sm px-4 py-3">{apiError}</div>
+        )}
+
+        {deactivated && (
+          <div className="rounded-xl bg-amber-500/10 border border-amber-500/30 px-4 py-4 flex flex-col gap-3">
+            <div className="text-sm font-semibold text-amber-400">Account Deactivated</div>
+            <p className="text-xs text-slate-400">Your account has been deactivated. Send a reactivation link to <span className="text-slate-200 font-medium">{email}</span> to restore access.</p>
+            {reactivateSent
+              ? <div className="text-xs text-emerald-400 font-medium">✓ Reactivation email sent — check your inbox.</div>
+              : <button onClick={handleReactivate} disabled={reactivating}
+                  className="self-start inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 text-amber-300 text-xs font-semibold transition-all disabled:opacity-60">
+                  {reactivating ? <Loader2 className="w-3 h-3 animate-spin" /> : "♻️"} Send Reactivation Link
+                </button>
+            }
+          </div>
         )}
 
         <InputField label="Email Address" id="email" type="email" placeholder="you@example.com"

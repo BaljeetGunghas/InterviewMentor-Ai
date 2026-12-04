@@ -11,6 +11,7 @@ interface User {
   sessionsLimit: number;
   avatar?: string;
   isVerified?: boolean;
+  planExpiresAt?: string | null;
 }
 
 interface AuthState {

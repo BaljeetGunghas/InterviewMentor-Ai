@@ -50,7 +50,8 @@ export default function ForgotPasswordPage() {
           <div>
             <p className="text-slate-100 font-semibold">Check your inbox</p>
             <p className="text-slate-400 text-sm mt-1">
-              A reset link has been sent to <span className="text-slate-200 font-medium">{email}</span>.
+              If <span className="text-slate-200 font-medium">{email}</span> is registered,
+              you&apos;ll receive a reset link shortly.
               <br />It expires in 15 minutes.
             </p>
           </div>

@@ -1,16 +1,27 @@
 import Link from "next/link";
-import { Sparkles } from "lucide-react";
+import { ArrowLeft, Sparkles } from "lucide-react";
 
 interface AuthCardProps {
   title: string;
   subtitle: string;
   children: React.ReactNode;
-  footer: React.ReactNode;
+  footer?: React.ReactNode;
+  showBack?: boolean;
 }
 
-export function AuthCard({ title, subtitle, children, footer }: AuthCardProps) {
+export function AuthCard({ title, subtitle, children, footer, showBack = true }: AuthCardProps) {
   return (
     <div className="w-full max-w-md">
+      {/* Back to home */}
+      {showBack && (
+        <div className="mb-5">
+          <Link href="/" className="inline-flex items-center gap-1.5 text-slate-400 hover:text-slate-200 text-sm transition-colors group">
+            <ArrowLeft className="w-4 h-4 group-hover:-translate-x-0.5 transition-transform" />
+            Back to home
+          </Link>
+        </div>
+      )}
+
       {/* Logo */}
       <div className="flex justify-center mb-8">
         <Link href="/" className="flex items-center gap-2.5 group">

@@ -139,4 +139,47 @@ const sendPasswordResetEmail = async (email, name, token) => {
   });
 };
 
-module.exports = { sendVerificationEmail, sendPasswordResetEmail };
+const sendReactivationEmail = async (email, name, token) => {
+  const link = `${CLIENT}/reactivate?token=${token}`;
+  if (process.env.NODE_ENV !== 'production') {
+    console.log(`\n♻️  REACTIVATION LINK for ${email}:\n${link}\n`);
+  }
+  const body = `
+    <div style="text-align:center;margin-bottom:32px;">
+      <div style="display:inline-flex;align-items:center;justify-content:center;width:64px;height:64px;border-radius:50%;background:rgba(124,58,237,0.1);border:1px solid rgba(124,58,237,0.25);margin-bottom:20px;">
+        <span style="font-size:28px;">♻️</span>
+      </div>
+      <h1 style="margin:0 0 8px;color:#F1F5F9;font-size:24px;font-weight:700;letter-spacing:-0.5px;">Reactivate your account</h1>
+      <p style="margin:0;color:#64748B;font-size:15px;">Hi, <strong style="color:#94A3B8;">${name}</strong></p>
+    </div>
+
+    <p style="margin:0 0 28px;color:#94A3B8;font-size:15px;line-height:1.7;text-align:center;">
+      Click below to reactivate your InterviewMentor AI account. This link is valid for <strong style="color:#F1F5F9;">1 hour</strong>.
+    </p>
+
+    <div style="text-align:center;margin-bottom:32px;">
+      <a href="${link}" style="display:inline-block;background:linear-gradient(135deg,#7C3AED,#06B6D4);color:#fff;padding:14px 36px;border-radius:12px;text-decoration:none;font-weight:600;font-size:15px;letter-spacing:0.2px;">
+        ♻️ &nbsp;Reactivate Account
+      </a>
+    </div>
+
+    <div style="background:#0A1628;border-radius:12px;border:1px solid #1E293B;padding:16px;text-align:center;">
+      <p style="margin:0 0 6px;color:#475569;font-size:12px;">Or paste this link in your browser:</p>
+      <p style="margin:0;color:#A476FF;font-size:11px;word-break:break-all;">${link}</p>
+    </div>
+
+    <div style="margin-top:24px;padding:14px 16px;background:rgba(124,58,237,0.06);border-radius:10px;border:1px solid rgba(124,58,237,0.15);text-align:center;">
+      <p style="margin:0;color:#94A3B8;font-size:12px;line-height:1.6;">
+        🛡️ &nbsp;If you didn't request this, you can safely ignore this email.
+      </p>
+    </div>`;
+
+  return await resend.emails.send({
+    from: FROM,
+    to: email,
+    subject: 'Reactivate your InterviewMentor AI account',
+    html: baseTemplate({ preheader: 'Reactivate your account — link expires in 1 hour.', body }),
+  });
+};
+
+module.exports = { sendVerificationEmail, sendPasswordResetEmail, sendReactivationEmail };

@@ -8,6 +8,8 @@ import {
   Clock, FileDown, Loader2, Lock, Mic, RefreshCw, Sparkles,
   TrendingUp, XCircle,
 } from "lucide-react";
+import { MarkdownQuestion } from "@/components/ui/MarkdownQuestion";
+import { useAuthStore } from "@/store/authStore";
 
 /* ── Types ────────────────────────────────────────────────────────── */
 interface Answer {
@@ -19,6 +21,7 @@ interface Session {
   _id: string; role: string; difficulty: string;
   totalQuestions: number; duration: number; endedAt: string;
   avgScore: number | null; answers: Answer[];
+  questionMeta?: { type: string; skill: string }[];
 }
 interface AISummary {
   overallGrade: string; strongTopics: string[];
@@ -50,7 +53,8 @@ const GRADE_LABEL: Record<string, string> = {
 
 const ROLE_LABELS: Record<string, string> = {
   frontend: "Frontend Developer", backend: "Backend Developer",
-  fullstack: "Full Stack Developer", systemdesign: "System Design", hr: "HR & Behavioral",
+  fullstack: "Full Stack Developer", systemdesign: "System Design",
+  hr: "HR & Behavioral", dsa: "Data Structures & Algorithms",
 };
 
 const fmt = (s: number) =>
@@ -95,7 +99,7 @@ function ScoreRing({ pct, grade, loading }: { pct: number; grade: string; loadin
 }
 
 /* ── Question card ────────────────────────────────────────────────── */
-function QuestionCard({ answer, index }: { answer: Answer; index: number }) {
+function QuestionCard({ answer, index, isCoding }: { answer: Answer; index: number; isCoding?: boolean }) {
   const pct = scoreToPercent(answer.score);
   const sc  = scoreColor(answer.score);
   return (
@@ -118,9 +122,12 @@ function QuestionCard({ answer, index }: { answer: Answer; index: number }) {
           <span className="text-xs font-semibold uppercase tracking-wider" style={{ color: C.accentSoft }}>
             Question
           </span>
-          <p className="text-sm font-bold text-white leading-relaxed">
-            &ldquo;{answer.question}&rdquo;
-          </p>
+          <div className="max-h-64 overflow-y-auto pr-1 scrollbar-thin scrollbar-thumb-slate-700 scrollbar-track-transparent">
+            {isCoding
+              ? <MarkdownQuestion content={answer.question} />
+              : <p className="text-sm font-bold text-white leading-relaxed">{answer.question}</p>
+            }
+          </div>
         </div>
 
         {/* Answer */}
@@ -165,9 +172,16 @@ function QuestionCard({ answer, index }: { answer: Answer; index: number }) {
 
         {/* AI Feedback */}
         {answer.feedback && (
-          <div className="flex flex-col gap-1 pt-3 border-t" style={{ borderColor: `${C.outline}80` }}>
+          <div className="flex flex-col gap-1.5 pt-3 border-t" style={{ borderColor: `${C.outline}80` }}>
             <span className="text-xs font-semibold" style={{ color: C.accentSoft }}>AI Feedback</span>
-            <p className="text-sm text-slate-400 leading-relaxed">{answer.feedback}</p>
+            <ul className="flex flex-col gap-1.5">
+              {answer.feedback.split('\n').filter(Boolean).map((line, i) => (
+                <li key={i} className="flex gap-2 text-sm text-slate-400 leading-relaxed">
+                  <span style={{ color: C.accent }} className="shrink-0 mt-0.5">•</span>
+                  <span>{line.replace(/^[•\-]\s*/, '')}</span>
+                </li>
+              ))}
+            </ul>
           </div>
         )}
       </div>
@@ -185,30 +199,55 @@ function Skeleton({ w = "100%", h = 12 }: { w?: string; h?: number }) {
 /* ── Inner content ────────────────────────────────────────────────── */
 function SummaryContent() {
   const { sessionId } = useParams<{ sessionId: string }>();
+  const { user, updateUser } = useAuthStore();
   const [session,   setSession]   = useState<Session | null>(null);
   const [aiSummary, setAISummary] = useState<AISummary | null>(null);
   const [loadingSession, setLoadingSession] = useState(true);
   const [loadingAI,      setLoadingAI]      = useState(false);
+  const [pdfLoading,     setPdfLoading]     = useState(false);
   const [error, setError] = useState("");
+
+  const downloadPdf = async () => {
+    if (!sessionId) return;
+    setPdfLoading(true);
+    try {
+      const res = await fetch(
+        `${process.env.NEXT_PUBLIC_API_URL}/api/pdf/interview/${sessionId}`,
+        { headers: { Authorization: `Bearer ${token()}` } }
+      );
+      if (!res.ok) throw new Error("Failed");
+      const blob = await res.blob();
+      const url  = URL.createObjectURL(blob);
+      const a    = document.createElement("a");
+      a.href = url; a.download = `interview-report-${sessionId}.pdf`; a.click();
+      URL.revokeObjectURL(url);
+    } catch { alert("Could not generate PDF."); }
+    finally { setPdfLoading(false); }
+  };
 
   useEffect(() => {
     if (!sessionId) return;
     const headers = { Authorization: `Bearer ${token()}`, "Content-Type": "application/json" };
+    const API = process.env.NEXT_PUBLIC_API_URL;
 
-    fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/interview/${sessionId}`, { headers })
+    // Fetch fresh user plan alongside session
+    fetch(`${API}/api/user/me`, { headers })
+      .then(r => r.json())
+      .then(u => { if (u?.plan) updateUser({ plan: u.plan, planExpiresAt: u.planExpiresAt }); })
+      .catch(() => {});
+
+    fetch(`${API}/api/interview/${sessionId}`, { headers })
       .then(r => r.json())
       .then((data: Session) => {
         setSession(data);
         setLoadingSession(false);
         setLoadingAI(true);
-        return fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/interview/${sessionId}/summary`, {
-          method: "POST", headers,
-        });
+        return fetch(`${API}/api/interview/${sessionId}/summary`, { method: "POST", headers });
       })
       .then(r => r!.json())
       .then((s: AISummary) => { setAISummary(s); setLoadingAI(false); })
       .catch(() => { setError("Failed to load session."); setLoadingSession(false); setLoadingAI(false); });
-  }, [sessionId]);
+  }, [sessionId]); // eslint-disable-line
 
   if (loadingSession) return (
     <div className="h-screen flex items-center justify-center" style={{ background: C.surface }}>
@@ -320,12 +359,23 @@ function SummaryContent() {
               style={{ background: C.primary }}>
               <RefreshCw className="w-4 h-4" />Retake
             </Link>
-            <button disabled
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl font-semibold text-sm border opacity-60 cursor-not-allowed"
-              style={{ background: C.surfaceLow, borderColor: C.outline, color: "#94A3B8" }}
-              title="PDF export — Premium feature">
-              <Lock className="w-3.5 h-3.5" /><FileDown className="w-4 h-4" />PDF (Premium)
-            </button>
+            {user?.plan === "premium" ? (
+              <button
+                onClick={downloadPdf}
+                disabled={pdfLoading}
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl font-semibold text-sm border transition-all active:scale-95 disabled:opacity-60 disabled:cursor-wait"
+                style={{ background: C.surfaceLow, borderColor: C.outline, color: "#F1F5F9" }}>
+                {pdfLoading
+                  ? <><Loader2 className="w-4 h-4 animate-spin" />Generating…</>
+                  : <><FileDown className="w-4 h-4" />PDF Report</>}
+              </button>
+            ) : (
+              <Link href="/dashboard/upgrade"
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl font-semibold text-sm border opacity-60"
+                style={{ background: C.surfaceLow, borderColor: C.outline, color: "#94A3B8" }}>
+                <Lock className="w-3.5 h-3.5" /><FileDown className="w-4 h-4" />PDF (Premium)
+              </Link>
+            )}
           </div>
         </div>
 
@@ -358,8 +408,13 @@ function SummaryContent() {
 
           {session.answers
             ?.sort((a, b) => a.questionIndex - b.questionIndex)
-            .map((answer, i) => (
-              <QuestionCard key={answer.questionIndex} answer={answer} index={answer.questionIndex} />
+            .map((answer) => (
+              <QuestionCard
+                key={answer.questionIndex}
+                answer={answer}
+                index={answer.questionIndex}
+                isCoding={session.questionMeta?.[answer.questionIndex]?.type === "coding"}
+              />
             ))}
 
           {/* Skipped questions */}

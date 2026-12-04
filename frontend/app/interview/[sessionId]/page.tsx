@@ -6,13 +6,15 @@ import Image from "next/image";
 import Link from "next/link";
 import dynamic from "next/dynamic";
 import {
-  AlertCircle, ArrowLeft, CheckCircle2, ChevronRight, Code2, FileText, Lightbulb,
+  AlertCircle, ArrowLeft, CheckCircle2, ChevronDown, ChevronRight, Code2, FileText, Lightbulb, Maximize2, Minimize2,
   List, Loader2, Mic, MicOff, PhoneOff, Send, SkipForward, Sparkles,
   TrendingUp, Trophy, XCircle, Clock, X, Radio, PanelRightOpen, PanelRightClose,
 } from "lucide-react";
-import { useFeatureFlags } from "@/hooks/useFeatureFlags";
-import { useTTS }          from "@/hooks/useTTS";
-import { useSpeechToText } from "@/hooks/useSpeechToText";
+import { AnimatePresence, motion } from "framer-motion";
+import { useFeatureFlags }   from "@/hooks/useFeatureFlags";
+import { useTTS }             from "@/hooks/useTTS";
+import { useSpeechToText }    from "@/hooks/useSpeechToText";
+import { MarkdownQuestion }   from "@/components/ui/MarkdownQuestion";
 
 const MonacoEditor = dynamic(() => import("@monaco-editor/react"), {
   ssr: false,
@@ -144,16 +146,20 @@ function InterviewRoom() {
   const [hinting,   setHinting]  = useState(false);
   const [showHint,  setShowHint] = useState(false);
   const [error,     setError]    = useState("");
-  const [workspace, setWorkspace]= useState<WorkspaceMode>("hidden");
+  const [workspace, setWorkspace]   = useState<WorkspaceMode>("hidden");
+  const [expandedCode, setExpanded] = useState(false);
   const [anamState, setAnam]     = useState<AnamState>("thinking");
 
   /* Streaming state */
-  const [streamedQ,  setStreamedQ]  = useState("");
-  const [streaming,  setStreaming]  = useState(false);
+  const [streamedQ,    setStreamedQ]    = useState("");
+  const [streaming,    setStreaming]    = useState(false);
+  const [questionType, setQuestionType] = useState<string>("");
+  const [skillArea,    setSkillArea]    = useState<string>("");
 
   /* Transcript */
   const [showTranscript, setShowTranscript] = useState(false);
-  const [transcript, setTranscript] = useState<{ q: string; a?: string; score?: number }[]>([]);
+  const [transcript, setTranscript] = useState<{ q: string; a?: string; score?: number; type?: string }[]>([]);
+  const [openTranscriptIndex, setOpenTranscriptIndex] = useState<number | null>(null);
   const transcriptEndRef = useRef<HTMLDivElement>(null);
 
   const startTime  = useRef(Date.now());
@@ -233,9 +239,11 @@ function InterviewRoom() {
           if (data.done) {
             fullQ = data.question;
             setStreamedQ(fullQ);
+            if (data.questionType) setQuestionType(data.questionType);
+            if (data.skillArea)    setSkillArea(data.skillArea);
             setTranscript(prev => {
               const updated = [...prev];
-              updated[index] = { ...(updated[index] || {}), q: fullQ };
+              updated[index] = { ...(updated[index] || {}), q: fullQ, type: data.questionType };
               return updated;
             });
             setSession(s => {
@@ -270,6 +278,20 @@ function InterviewRoom() {
         personaRef.current = p;
         const idx = s.currentIndex ?? 0;
         setQIndex(idx);
+
+        // Rebuild transcript from cached session data
+        if (s.questions?.length) {
+          const answerMap = Object.fromEntries(
+            (s.answers || []).map((a: { questionIndex: number; answer: string; score: number }) => [a.questionIndex, a])
+          );
+          const rebuilt = s.questions.map((q: string, i: number) => ({
+            q,
+            a:     answerMap[i]?.answer,
+            score: answerMap[i]?.score,
+            type:  s.questionMeta?.[i]?.type,
+          }));
+          setTranscript(rebuilt);
+        }
 
         // If question already cached (resumed session), use it; else stream
         const cached = s.questions?.[idx];
@@ -554,12 +576,30 @@ function InterviewRoom() {
               <div className="flex items-center gap-1.5 flex-wrap">
                 <span className="px-2.5 py-0.5 rounded-full text-xs font-bold"
                   style={{ background: C.primaryCont, color: C.onPrimaryCont }}>
-                  Question {qIndexSafe + 1}
+                  Q {qIndexSafe + 1}/{totalQ}
                 </span>
                 <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold capitalize"
-                  style={{ background: C.accentCont, color: C.onAccentCont }}>{session?.role}</span>
-                <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold capitalize"
                   style={{ background: C.surfaceHigh, color: "#A3ABC4" }}>{session?.difficulty}</span>
+                {questionType && (
+                  <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold capitalize"
+                    style={{
+                      background: questionType === "coding"    ? "#003824" :
+                                  questionType === "behavioral"? "#2D1A00" :
+                                  questionType === "design"    ? "#003640" :
+                                  C.primaryCont,
+                      color:      questionType === "coding"    ? "#6FFBBE" :
+                                  questionType === "behavioral"? "#FFDDB8" :
+                                  questionType === "design"    ? C.onAccentCont :
+                                  C.onPrimaryCont,
+                    }}>
+                    {questionType === "coding" ? "💻 Coding" :
+                     questionType === "behavioral" ? "🤝 Behavioral" :
+                     questionType === "design" ? "🏗️ Design" :
+                     questionType === "practical" ? "🔧 Practical" :
+                     questionType === "scenario" ? "⚡ Scenario" :
+                     "📚 Conceptual"}
+                  </span>
+                )}
               </div>
               {!streaming && stage === "question" && (
                 <button onClick={getHint} disabled={hinting}
@@ -572,15 +612,18 @@ function InterviewRoom() {
             </div>
 
             {/* Question text */}
-            <p className="text-white text-sm sm:text-[15px] font-semibold leading-relaxed">
-              {currentQ ? (
-                <>"{currentQ}"{streaming && <span className="inline-block w-0.5 h-[1em] bg-white/60 animate-pulse ml-0.5 align-text-bottom" />}</>
-              ) : (
-                <span className="flex items-center gap-2 text-slate-500 font-normal">
+            {currentQ ? (
+              <div className="max-h-56 overflow-y-auto pr-1 scrollbar-thin">
+                <MarkdownQuestion content={currentQ} />
+                {streaming && <span className="inline-block w-0.5 h-[1em] bg-white/60 animate-pulse ml-0.5 align-text-bottom" />}
+              </div>
+            ) : (
+              <p className="text-sm font-normal">
+                <span className="flex items-center gap-2 text-slate-500">
                   <Loader2 className="w-3.5 h-3.5 animate-spin" />Generating question…
                 </span>
-              )}
-            </p>
+              </p>
+            )}
 
             {showHint && hint && (
               <div className="px-3 py-2 rounded-lg text-xs leading-relaxed border"
@@ -652,11 +695,20 @@ function InterviewRoom() {
                   <Code2 className="w-3.5 h-3.5" />Code
                 </button>
                 {workspace === "code" && (
-                  <select value={codeLang} onChange={e => setLang(e.target.value)}
-                    className="rounded-full border px-3 py-1.5 text-xs focus:outline-none ml-1"
-                    style={{ background: C.surfaceMid, borderColor: C.outline, color: "#CBD5E1" }}>
-                    {CODE_LANGS.map(l => <option key={l} value={l}>{l}</option>)}
-                  </select>
+                  <>
+                    <select value={codeLang} onChange={e => setLang(e.target.value)}
+                      className="rounded-full border px-3 py-1.5 text-xs focus:outline-none ml-1"
+                      style={{ background: C.surfaceMid, borderColor: C.outline, color: "#CBD5E1" }}>
+                      {CODE_LANGS.map(l => <option key={l} value={l}>{l}</option>)}
+                    </select>
+                    <button
+                      onClick={() => setExpanded(true)}
+                      title="Expand editor"
+                      className="ml-1 p-1.5 rounded-lg border transition-all hover:opacity-80"
+                      style={{ background: C.surfaceMid, borderColor: C.outline, color: "#94A3B8" }}>
+                      <Maximize2 className="w-3.5 h-3.5" />
+                    </button>
+                  </>
                 )}
                 {listening && (
                   <span className="flex items-center gap-1 text-xs text-red-400 ml-auto">
@@ -716,61 +768,185 @@ function InterviewRoom() {
 
         {/* ════ TRANSCRIPT side panel ════════════════════════════ */}
         {showTranscript && (
-          <aside className="w-72 shrink-0 flex flex-col border-l overflow-hidden"
-            style={{ background: C.surfaceLow, borderColor: `${C.outline}99` }}>
-            <div className="flex items-center justify-between px-4 py-3 border-b shrink-0"
-              style={{ borderColor: `${C.outline}99` }}>
+          <aside style={{
+              width: "18rem", flexShrink: 0,
+              display: "flex", flexDirection: "column",
+              borderLeft: `1px solid ${C.outline}99`,
+              background: C.surfaceLow,
+              alignSelf: "stretch",
+              overflow: "hidden",
+            }}>
+            <div className="flex items-center justify-between px-4 py-3 border-b"
+              style={{ borderColor: `${C.outline}99`, flexShrink: 0 }}>
               <span className="text-xs font-semibold text-slate-300 uppercase tracking-wider">Transcript</span>
               <button onClick={() => setShowTranscript(false)} className="text-slate-500 hover:text-white">
                 <X className="w-3.5 h-3.5" />
               </button>
             </div>
-            <div className="flex-1 overflow-y-auto p-3 flex flex-col gap-4">
+            <div className="p-2 flex flex-col gap-1 scrollbar-thin"
+              style={{ flex: 1, minHeight: 0, overflowY: "auto" }}>
               {transcript.length === 0 && (
                 <p className="text-xs text-slate-600 text-center mt-8">Q&A will appear here.</p>
               )}
-              {transcript.map((entry, i) => (
-                <div key={i} className="flex flex-col gap-2">
-                  <div className="flex gap-2">
-                    <span className="shrink-0 w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-bold mt-0.5"
-                      style={{ background: C.accentCont, color: C.onAccentCont }}>Q</span>
-                    <p className="text-xs text-slate-300 leading-relaxed">{entry.q || <span className="italic text-slate-600">generating…</span>}</p>
-                  </div>
-                  {entry.a && (
-                    <div className="flex gap-2">
-                      <span className="shrink-0 w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-bold mt-0.5"
-                        style={{ background: C.primaryCont, color: C.onPrimaryCont }}>A</span>
-                      <div className="flex flex-col gap-1 flex-1">
-                        <p className="text-xs text-slate-400 leading-relaxed">{entry.a}</p>
-                        {entry.score !== undefined && (
-                          <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full self-start"
-                            style={{
-                              background: entry.score >= 8 ? "#003824" : entry.score >= 6 ? "#472A00" : "#3B0000",
-                              color:      entry.score >= 8 ? "#6FFBBE" : entry.score >= 6 ? "#FFDDB8" : "#FCA5A5",
-                            }}>
+              {transcript.map((entry, i) => {
+                const isOpen   = openTranscriptIndex === i;
+                const isLiveQ  = i === qIndex;
+                const hasScore = entry.score !== undefined;
+                const scoreColor = hasScore
+                  ? entry.score! >= 8 ? "#6FFBBE" : entry.score! >= 6 ? "#FFDDB8" : "#FCA5A5"
+                  : null;
+                const scoreBg = hasScore
+                  ? entry.score! >= 8 ? "#003824" : entry.score! >= 6 ? "#472A00" : "#3B0000"
+                  : null;
+
+                return (
+                  <div key={i} className="rounded-xl overflow-hidden border"
+                    style={{ borderColor: isOpen ? `${C.primarySoft}50` : `${C.outline}80`,
+                             background: isOpen ? `${C.primaryCont}40` : C.surfaceHigh }}>
+
+                    {/* Accordion header — click to toggle */}
+                    <button
+                      className="w-full flex items-center gap-2 px-3 py-2.5 text-left hover:opacity-80 transition-opacity"
+                      onClick={() => setOpenTranscriptIndex(isOpen ? null : i)}
+                    >
+                      <span className="shrink-0 w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-bold"
+                        style={{ background: C.accentCont, color: C.onAccentCont }}>
+                        {i + 1}
+                      </span>
+
+                      <span className="flex-1 text-xs text-slate-300 line-clamp-2 leading-relaxed text-left">
+                        {entry.q
+                          ? entry.q.replace(/[*`#>_]/g, '').slice(0, 80) + (entry.q.length > 80 ? '…' : '')
+                          : <span className="italic text-slate-600">generating…</span>
+                        }
+                      </span>
+
+                      <div className="flex items-center gap-1.5 shrink-0">
+                        {hasScore && (
+                          <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-full"
+                            style={{ background: scoreBg!, color: scoreColor! }}>
                             {entry.score}/10
                           </span>
                         )}
+                        {isLiveQ && !entry.a && (
+                          <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                        )}
+                        <ChevronDown className="w-3.5 h-3.5 text-slate-500 transition-transform duration-200"
+                          style={{ transform: isOpen ? "rotate(180deg)" : "rotate(0deg)" }} />
                       </div>
-                    </div>
-                  )}
-                  {!entry.a && i === qIndex && answer && (
-                    <div className="flex gap-2">
-                      <span className="shrink-0 w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-bold mt-0.5"
-                        style={{ background: C.primaryCont, color: C.onPrimaryCont }}>A</span>
-                      <p className="text-xs text-slate-500 italic">{answer}
-                        {listening && <span className="inline-block w-1 h-3 bg-slate-500 animate-pulse ml-0.5 align-text-bottom" />}
-                      </p>
-                    </div>
-                  )}
-                  {i < transcript.length - 1 && <div className="border-t" style={{ borderColor: `${C.outline}60` }} />}
-                </div>
-              ))}
+                    </button>
+
+                    {/* Accordion body */}
+                    {isOpen && (
+                      <div className="px-3 pb-3 flex flex-col gap-3 border-t scrollbar-thin"
+                        style={{ borderColor: `${C.outline}60`, maxHeight: "260px", overflowY: "auto" }}>
+
+                        {/* Full question in MD */}
+                        <div className="pt-2">
+                          <div className="text-[10px] font-semibold uppercase tracking-wider mb-1.5"
+                            style={{ color: C.accentSoft }}>Question</div>
+                          {entry.q
+                            ? <MarkdownQuestion content={entry.q} />
+                            : <span className="text-xs italic text-slate-600">generating…</span>
+                          }
+                        </div>
+
+                        {/* Submitted answer */}
+                        {entry.a && (
+                          <div>
+                            <div className="text-[10px] font-semibold uppercase tracking-wider mb-1.5 text-slate-500">
+                              Your Answer
+                            </div>
+                            <p className="text-xs text-slate-400 leading-relaxed whitespace-pre-wrap">{entry.a}</p>
+                          </div>
+                        )}
+
+                        {/* Live answer being typed */}
+                        {!entry.a && isLiveQ && answer && (
+                          <div>
+                            <div className="text-[10px] font-semibold uppercase tracking-wider mb-1.5 text-slate-500">
+                              Your Answer
+                            </div>
+                            <p className="text-xs text-slate-500 italic leading-relaxed">
+                              {answer}
+                              {listening && <span className="inline-block w-1 h-3 bg-slate-500 animate-pulse ml-0.5 align-text-bottom" />}
+                            </p>
+                          </div>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
               <div ref={transcriptEndRef} />
             </div>
           </aside>
         )}
       </div>
+
+      {/* ── Expanded code editor modal ───────────────────────────────── */}
+      <AnimatePresence>
+        {expandedCode && (
+          <motion.div
+            className="fixed inset-0 z-50 flex items-center justify-end pr-6"
+            style={{ backdropFilter: "blur(6px)" }}
+            initial={{ background: "rgba(0,0,0,0)" }}
+            animate={{ background: "rgba(0,0,0,0.6)" }}
+            exit={{ background: "rgba(0,0,0,0)" }}
+            transition={{ duration: 0.25 }}
+            onClick={() => setExpanded(false)}
+          >
+            <motion.div
+              className="flex flex-col rounded-2xl overflow-hidden shadow-2xl"
+              style={{ width: "80%", height: "80%", background: "#0D1117", border: `1px solid ${C.outline}` }}
+              initial={{ opacity: 0, x: 60, scale: 0.97 }}
+              animate={{ opacity: 1, x: 0,  scale: 1    }}
+              exit={{    opacity: 0, x: 60, scale: 0.97 }}
+              transition={{ type: "spring", stiffness: 320, damping: 30, mass: 0.8 }}
+              onClick={e => e.stopPropagation()}
+            >
+              {/* Modal top bar */}
+              <div className="flex items-center justify-between px-4 py-2.5 border-b shrink-0"
+                style={{ background: C.surfaceLow, borderColor: C.outline }}>
+                <div className="flex items-center gap-3">
+                  <Code2 className="w-4 h-4" style={{ color: C.accent }} />
+                  <span className="text-sm font-semibold text-slate-200">Code Editor</span>
+                  <select value={codeLang} onChange={e => setLang(e.target.value)}
+                    className="rounded-lg border px-3 py-1 text-xs focus:outline-none"
+                    style={{ background: C.surfaceMid, borderColor: C.outline, color: "#CBD5E1" }}>
+                    {CODE_LANGS.map(l => <option key={l} value={l}>{l}</option>)}
+                  </select>
+                </div>
+                <button
+                  onClick={() => setExpanded(false)}
+                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-xs font-semibold transition-colors hover:border-slate-500 hover:text-slate-200"
+                  style={{ background: C.surfaceMid, borderColor: C.outline, color: "#94A3B8" }}>
+                  <Minimize2 className="w-3.5 h-3.5" />Collapse
+                </button>
+              </div>
+
+              {/* Full-height editor */}
+              <div className="flex-1 overflow-hidden">
+                <MonacoEditor
+                  height="100%"
+                  language={codeLang}
+                  value={codeAns}
+                  onChange={v => setCode(v ?? "")}
+                  theme="vs-dark"
+                  options={{
+                    fontSize: 14,
+                    minimap: { enabled: true },
+                    scrollBeyondLastLine: false,
+                    padding: { top: 12 },
+                    wordWrap: "on",
+                    lineNumbers: "on",
+                  }}
+                />
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {/* Error toast */}
       {error && (

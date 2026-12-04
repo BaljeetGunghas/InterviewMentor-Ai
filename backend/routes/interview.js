@@ -186,11 +186,17 @@ router.post('/:id/summary', authMiddleware, async (req, res) => {
       () => summarizeSession(session.role, session.difficulty, session.answers)
     );
 
-    session.overallGrade = summary.overallGrade;
-    session.strongTopics = summary.strongTopics;
-    session.weakTopics   = summary.weakTopics;
-    session.advice       = summary.advice;
-    await session.save();
+    // Use findOneAndUpdate + $set to avoid Mongoose version conflicts
+    await InterviewSession.findOneAndUpdate(
+      { _id: session._id },
+      { $set: {
+          overallGrade: summary.overallGrade,
+          strongTopics: summary.strongTopics,
+          weakTopics:   summary.weakTopics,
+          advice:       summary.advice,
+        }
+      }
+    );
 
     res.json({ ...summary, avgScore: session.avgScore });
   } catch (err) {
@@ -225,9 +231,10 @@ router.get('/:id/stream-question', authMiddleware, async (req, res) => {
 
     try {
       // Generate full question, then drip words for typing effect
-      const { question: fullQuestion, __meta } = await generateNextQuestion(
+      const { question: fullQuestion, __meta, questionType, skillArea } = await generateNextQuestion(
         session.role, session.difficulty, index,
-        session.questions.filter(Boolean)
+        session.questions.filter(Boolean),
+        session.totalQuestions
       );
 
       const words = fullQuestion.split(' ');
@@ -238,15 +245,19 @@ router.get('/:id/stream-question', authMiddleware, async (req, res) => {
 
       // Cache in session
       session.questions[index] = fullQuestion;
+      // Store question metadata
+      if (!session.questionMeta) session.questionMeta = [];
+      session.questionMeta[index] = { type: questionType, skill: skillArea };
+      session.markModified('questionMeta');
       await session.save();
 
       await logApi({
         service: 'groq', action: 'streamQuestion', userId: req.user._id,
         sessionId: session._id, duration: Date.now() - start, success: true,
-        metadata: { index, role: session.role, difficulty: session.difficulty, ...__meta },
+        metadata: { index, questionType, skillArea, role: session.role, difficulty: session.difficulty, ...__meta },
       });
 
-      send({ done: true, question: fullQuestion });
+      send({ done: true, question: fullQuestion, questionType, skillArea });
     } catch (err) {
       await logApi({
         service: 'groq', action: 'streamQuestion', userId: req.user._id,
@@ -271,11 +282,19 @@ router.get('/', authMiddleware, async (req, res) => {
     if (difficulty) filter.difficulty = difficulty;
     if (status)     filter.status = status;
 
-    const sessions = await InterviewSession.find(filter)
+    const rawSessions = await InterviewSession.find(filter)
       .sort({ createdAt: -1 })
       .skip((page - 1) * limit)
       .limit(Number(limit))
-      .select('-answers -questions');
+      .select('-questions');
+
+    // Replace full answers array with just the count to keep payload small
+    const sessions = rawSessions.map(s => {
+      const obj = s.toObject();
+      obj.answeredCount = obj.answers?.length ?? 0;
+      delete obj.answers;
+      return obj;
+    });
 
     const total = await InterviewSession.countDocuments(filter);
     res.json({ sessions, total, page: Number(page), pages: Math.ceil(total / limit) });

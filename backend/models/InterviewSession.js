@@ -15,6 +15,7 @@ const interviewSessionSchema = new mongoose.Schema({
   role:        { type: String, required: true },
   difficulty:  { type: String, enum: ['easy', 'medium', 'hard'], default: 'medium' },
   questions:      [String],
+  questionMeta:   [{ type: { type: String }, skill: String }], // per-question type + skill area
   totalQuestions: { type: Number, default: 5 },
   answers:     [answerSchema],
   status:      { type: String, enum: ['active', 'completed', 'abandoned'], default: 'active' },

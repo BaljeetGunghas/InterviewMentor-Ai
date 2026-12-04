@@ -7,6 +7,7 @@ import {
   AlertTriangle, ArrowLeft, CheckCircle2,
   Download, Loader2, Mic, Sparkles, XCircle,
 } from "lucide-react";
+import { MarkdownQuestion } from "@/components/ui/MarkdownQuestion";
 import { useAuthStore } from "@/store/authStore";
 
 const API = process.env.NEXT_PUBLIC_API_URL;
@@ -14,7 +15,8 @@ const token = () => JSON.parse(localStorage.getItem("im-auth") || "{}").state?.t
 
 const ROLE_LABEL: Record<string, string> = {
   frontend: "Frontend Developer", backend: "Backend Developer",
-  fullstack: "Full Stack Developer", systemdesign: "System Design", hr: "HR & Behavioral",
+  fullstack: "Full Stack Developer", systemdesign: "System Design",
+  hr: "HR & Behavioral", dsa: "Data Structures & Algorithms",
 };
 
 interface Answer {
@@ -22,11 +24,13 @@ interface Answer {
   score: number | null; feedback: string; keywords: string[];
   strengths: string[]; improvements: string[];
 }
+interface QuestionMeta { type: string; skill: string; }
 interface Session {
   _id: string; role: string; difficulty: string; status: string;
   totalQuestions: number; duration: number; endedAt: string | null;
   avgScore: number | null; totalScore: number | null;
   answers: Answer[];
+  questionMeta: QuestionMeta[];
   overallGrade: string | null; strongTopics: string[]; weakTopics: string[]; advice: string;
 }
 
@@ -50,7 +54,7 @@ function ScoreRing({ score, grade }: { score: number; grade: string }) {
 }
 
 /* ── Question card ────────────────────────────────────────────────── */
-function QuestionCard({ answer, num }: { answer: Answer; num: number }) {
+function QuestionCard({ answer, num, isCoding }: { answer: Answer; num: number; isCoding?: boolean }) {
   const pct = answer.score !== null ? Math.round(answer.score * 10) : null;
   const scoreColor = pct === null ? "#64748B"
     : pct >= 80 ? "#10B981" : pct >= 60 ? "#F59E0B" : "#EF4444";
@@ -66,7 +70,12 @@ function QuestionCard({ answer, num }: { answer: Answer; num: number }) {
         {/* Question */}
         <div>
           <div className="text-xs font-semibold text-[#06B6D4] mb-1">Question</div>
-          <p className="text-sm font-semibold text-slate-100 leading-relaxed">&ldquo;{answer.question}&rdquo;</p>
+          <div className="max-h-64 overflow-y-auto pr-1 scrollbar-thin scrollbar-thumb-slate-700 scrollbar-track-transparent">
+            {isCoding
+              ? <MarkdownQuestion content={answer.question} />
+              : <p className="text-sm font-semibold text-slate-100 leading-relaxed">{answer.question}</p>
+            }
+          </div>
         </div>
         {/* Answer */}
         <div>
@@ -99,8 +108,15 @@ function QuestionCard({ answer, num }: { answer: Answer; num: number }) {
         {/* AI Feedback */}
         {answer.feedback && (
           <div className="rounded-xl bg-[#06B6D4]/5 border border-[#06B6D4]/20 p-3">
-            <div className="text-xs font-semibold text-[#06B6D4] mb-1">AI Feedback</div>
-            <p className="text-sm text-slate-300 leading-relaxed">{answer.feedback}</p>
+            <div className="text-xs font-semibold text-[#06B6D4] mb-2">AI Feedback</div>
+            <ul className="flex flex-col gap-1.5">
+              {answer.feedback.split('\n').filter(Boolean).map((line, i) => (
+                <li key={i} className="flex gap-2 text-sm text-slate-300 leading-relaxed">
+                  <span className="text-[#06B6D4] shrink-0 mt-0.5">•</span>
+                  <span>{line.replace(/^[•\-]\s*/, '')}</span>
+                </li>
+              ))}
+            </ul>
           </div>
         )}
       </div>
@@ -111,20 +127,46 @@ function QuestionCard({ answer, num }: { answer: Answer; num: number }) {
 /* ── Page ─────────────────────────────────────────────────────────── */
 export default function SessionDetailPage() {
   const { id } = useParams<{ id: string }>();
-  const user = useAuthStore(s => s.user);
+  const { user, updateUser } = useAuthStore();
   const [session, setSession] = useState<Session | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [error,   setError]   = useState("");
+  const [loading,      setLoading]      = useState(true);
+  const [error,        setError]        = useState("");
+  const [pdfLoading,   setPdfLoading]   = useState(false);
+
+  const downloadPdf = async () => {
+    if (!id) return;
+    setPdfLoading(true);
+    try {
+      const res = await fetch(`${API}/api/pdf/interview/${id}`, {
+        headers: { Authorization: `Bearer ${token()}` },
+      });
+      if (!res.ok) throw new Error("Failed to generate PDF");
+      const blob = await res.blob();
+      const url  = URL.createObjectURL(blob);
+      const a    = document.createElement("a");
+      a.href     = url;
+      a.download = `interview-report-${id}.pdf`;
+      a.click();
+      URL.revokeObjectURL(url);
+    } catch {
+      alert("Could not generate PDF. Please try again.");
+    } finally {
+      setPdfLoading(false);
+    }
+  };
 
   useEffect(() => {
     if (!id) return;
-    fetch(`${API}/api/interview/${id}`, {
-      headers: { Authorization: `Bearer ${token()}` },
-    })
-      .then(r => r.json())
-      .then(d => { setSession(d); setLoading(false); })
-      .catch(() => { setError("Failed to load session."); setLoading(false); });
-  }, [id]);
+    // Fetch session + fresh user plan in parallel
+    Promise.all([
+      fetch(`${API}/api/interview/${id}`, { headers: { Authorization: `Bearer ${token()}` } }).then(r => r.json()),
+      fetch(`${API}/api/user/me`,          { headers: { Authorization: `Bearer ${token()}` } }).then(r => r.json()),
+    ]).then(([sessionData, userData]) => {
+      setSession(sessionData);
+      if (userData?.plan) updateUser({ plan: userData.plan, planExpiresAt: userData.planExpiresAt });
+      setLoading(false);
+    }).catch(() => { setError("Failed to load session."); setLoading(false); });
+  }, [id]); // eslint-disable-line
 
   if (loading) return (
     <div className="flex justify-center py-24">
@@ -212,8 +254,14 @@ export default function SessionDetailPage() {
             <Mic className="w-4 h-4" />Retake
           </Link>
           {user?.plan === "premium" ? (
-            <button className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 active:scale-95 transition-all text-slate-100 text-sm font-medium">
-              <Download className="w-4 h-4" />PDF Report
+            <button
+              onClick={downloadPdf}
+              disabled={pdfLoading}
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 active:scale-95 transition-all text-slate-100 text-sm font-medium disabled:opacity-60 disabled:cursor-wait">
+              {pdfLoading
+                ? <Loader2 className="w-4 h-4 animate-spin" />
+                : <Download className="w-4 h-4" />}
+              {pdfLoading ? "Generating…" : "PDF Report"}
             </button>
           ) : (
             <Link href="/dashboard/upgrade"
@@ -243,7 +291,8 @@ export default function SessionDetailPage() {
         )}
         {Array.from({ length: totalQ }, (_, i) => i).map(i => {
           const ans = answeredMap[i];
-          if (ans) return <QuestionCard key={i} answer={ans} num={i + 1} />;
+          const isCoding = session.questionMeta?.[i]?.type === "coding";
+          if (ans) return <QuestionCard key={i} answer={ans} num={i + 1} isCoding={isCoding} />;
           return (
             <div key={i} className="rounded-2xl bg-[#1E293B] border border-slate-700/80 px-6 py-4 opacity-50">
               <span className="text-xs font-semibold text-slate-600 uppercase tracking-wider">Question {i + 1}</span>

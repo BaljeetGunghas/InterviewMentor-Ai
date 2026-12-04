@@ -16,17 +16,18 @@ const token = () => JSON.parse(localStorage.getItem("im-auth") || "{}").state?.t
 interface Session {
   _id: string; role: string; difficulty: string;
   status: string; totalScore: number | null; avgScore: number | null;
-  totalQuestions: number; answers: { questionIndex: number }[];
+  totalQuestions: number; answeredCount: number;
   createdAt: string; endedAt: string | null;
 }
 
 const ROLE_LABEL: Record<string, string> = {
   frontend: "Frontend Developer", backend: "Backend Developer",
-  fullstack: "Full Stack Developer", systemdesign: "System Design", hr: "HR & Behavioral",
+  fullstack: "Full Stack Developer", systemdesign: "System Design",
+  hr: "HR & Behavioral", dsa: "Data Structures & Algorithms",
 };
 
 const ROLE_ICON: Record<string, string> = {
-  frontend: "⚛️", backend: "🛠️", fullstack: "🔗", systemdesign: "🏗️", hr: "🤝",
+  frontend: "⚛️", backend: "🛠️", fullstack: "🔗", systemdesign: "🏗️", hr: "🤝", dsa: "🧮",
 };
 
 const DIFF_CFG: Record<string, { label: string; color: string; bg: string; border: string }> = {
@@ -142,7 +143,7 @@ export default function SessionsPage() {
         <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
           {filtered.map(s => {
             const score     = s.totalScore ?? (s.avgScore !== null ? Math.round(s.avgScore * 10) : null);
-            const answered  = s.answers?.length ?? 0;
+            const answered  = s.answeredCount ?? 0;
             const diff_     = DIFF_CFG[s.difficulty]  ?? DIFF_CFG.medium;
             const status_   = STATUS_CFG[s.status]    ?? STATUS_CFG.abandoned;
             const icon      = ROLE_ICON[s.role]        ?? "💼";

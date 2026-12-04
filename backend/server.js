@@ -21,6 +21,7 @@ app.use('/api/user', require('./routes/user'));
 app.use('/api/payment', require('./routes/payment'));
 app.use('/api/anam',    require('./routes/anam'));
 app.use('/api/tts',     require('./routes/tts'));
+app.use('/api/config',  require('./routes/config'));
 
 app.use(require('./middleware/errorHandler'));
 

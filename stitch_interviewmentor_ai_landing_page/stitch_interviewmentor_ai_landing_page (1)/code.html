@@ -1,0 +1,426 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Live AI Interview Room — Alex (Anam AI) — InterviewMentor AI</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#7C3AED',
+        'on-primary': '#FFFFFF',
+        'primary-soft': '#A476FF',
+        'primary-container': '#3F008E',
+        'on-primary-container': '#EADDFF',
+        'accent': '#06B6D4',
+        'on-accent': '#001F26',
+        'accent-soft': '#4CD7F6',
+        'accent-container': '#003640',
+        'on-accent-container': '#D8F6FF',
+        'success': '#10B981',
+        'on-success': '#002113',
+        'success-container': '#003824',
+        'on-success-container': '#6FFBBE',
+        'warning': '#F59E0B',
+        'on-warning': '#2A1700',
+        'warning-container': '#472A00',
+        'on-warning-container': '#FFDDB8',
+        'surface': '#0F172A',
+        'on-surface': '#F8FAFC',
+        'surface-container-low': '#131B2E',
+        'surface-container': '#1E293B',
+        'surface-container-high': '#283044',
+        'on-surface-variant': '#A3ABC4',
+        'outline': '#565E74',
+        'outline-variant': '#283044',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '80px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['56px', { lineHeight: '64px', letterSpacing: '-1.5px', fontWeight: '800' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.75px', fontWeight: '800' }],
+        'headline-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'headline-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-md': ['24px', { lineHeight: '32px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'title-lg': ['20px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['18px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['15px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.25px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '250ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    .cta-glow {
+      box-shadow: 0 0 24px rgba(124, 58, 237, 0.45), 0 8px 18px rgba(15, 23, 42, 0.5);
+    }
+    .cta-glow:hover {
+      box-shadow: 0 0 32px rgba(124, 58, 237, 0.65), 0 10px 22px rgba(15, 23, 42, 0.6);
+    }
+    @keyframes wavePulse {
+      0%, 100% { transform: scaleY(0.45); opacity: 0.7; }
+      50% { transform: scaleY(1); opacity: 1; }
+    }
+    .wave-bar {
+      animation: wavePulse 1s ease-in-out infinite;
+      transform-origin: center;
+    }
+    .wave-bar:nth-child(2) { animation-delay: 0.15s; }
+    .wave-bar:nth-child(3) { animation-delay: 0.3s; }
+    .wave-bar:nth-child(4) { animation-delay: 0.45s; }
+    @media (prefers-reduced-motion: reduce) {
+      .wave-bar { animation: none; }
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased selection:bg-primary selection:text-on-primary">
+  <div class="min-h-[1024px] flex flex-col bg-surface text-on-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- 1. TOP HEADER -->
+    <header class="sticky top-0 z-40 bg-surface-container-low/90 backdrop-blur-md border-b border-outline-variant/60 px-gutter-md lg:px-gutter-xl h-16 flex items-center justify-between gap-gutter-md">
+      <!-- Brand -->
+      <a href="../dashboard/Dashboard.html" class="flex items-center gap-gutter-sm shrink-0">
+        <div class="w-8 h-8 rounded-md bg-primary text-on-primary flex items-center justify-center cta-glow">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">psychology</span>
+        </div>
+        <span class="font-headline text-title-md text-on-surface hidden sm:inline" data-design-text-token="title-md">InterviewMentor AI</span>
+      </a>
+
+      <!-- Center Progress + Timer + Completion -->
+      <div class="flex items-center gap-gutter-md lg:gap-gutter-lg">
+        <div class="flex items-center gap-gutter-sm">
+          <span id="header-progress-label" class="font-label text-label-lg text-on-surface tabular-nums whitespace-nowrap" data-design-text-token="label-lg">Question 1 of 5</span>
+          <div class="hidden md:flex items-center gap-1" aria-hidden="true">
+            <span class="w-5 h-1.5 rounded-full bg-accent"></span>
+            <span class="w-5 h-1.5 rounded-full bg-surface-container-high"></span>
+            <span class="w-5 h-1.5 rounded-full bg-surface-container-high"></span>
+            <span class="w-5 h-1.5 rounded-full bg-surface-container-high"></span>
+            <span class="w-5 h-1.5 rounded-full bg-surface-container-high"></span>
+          </div>
+          <span class="px-2.5 py-0.5 rounded-full bg-accent-container text-on-accent-container font-label text-label-sm tabular-nums" data-design-text-token="label-sm">20%</span>
+        </div>
+
+        <div class="hidden sm:flex items-center gap-gutter-xs px-3 py-1 rounded-full bg-surface-container border border-outline-variant/60 tabular-nums">
+          <span class="material-symbols-outlined text-accent-soft text-title-md" aria-hidden="true">timer</span>
+          <span id="interview-timer" class="font-label text-label-sm text-on-surface" data-design-text-token="label-sm">04:18</span>
+        </div>
+      </div>
+
+      <!-- End Interview -->
+      <a href="../dashboard/SessionDetails.html" class="inline-flex items-center justify-center gap-gutter-xs px-4 py-2 rounded-md bg-surface-container border border-outline-variant text-on-surface hover:border-warning hover:text-warning active:scale-95 transition-all duration-state-change ease-state-change font-label text-label-lg shrink-0">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">call_end</span>
+        <span class="hidden sm:inline" data-design-text-token="label-lg">End Interview</span>
+      </a>
+    </header>
+
+    <!-- 2. MAIN FULL-SCREEN ANAM INTERVIEWER STAGE (70-80% of screen) -->
+    <main class="flex-1 flex flex-col px-gutter-sm sm:px-gutter-lg py-gutter-sm sm:py-gutter-md gap-gutter-sm">
+      <section aria-label="Anam AI Interviewer Video Stage" class="relative flex-1 min-h-[696px] lg:min-h-[757px] w-full max-w-7xl mx-auto rounded-xl overflow-hidden bg-surface-container-low shadow-2xl flex flex-col justify-between" data-stitch-vh="min-h-[696px]===min-h-[68vh]|||lg:min-h-[757px]===lg:min-h-[74vh]">
+        <!-- Full-bleed Anam AI Avatar (Alex) -->
+        <img src="https://lh3.googleusercontent.com/aida/ALJJyrDlraCRC7HQ826IC20aQddXxk4qGv0eBUPw27ia8NhvtQUuSiFL0QvqmNcO807rQSqStlHvqK_ZlUMsNeOJ27fNpkM879fqvcYzEARL3NZS1E_3PQVgpFkh95X3mIQCpdcIqCZDHDMVUnsBHmEzqAgcInZgDhpXz25AiIxCK9eTQhZ5RxQeEzmnBGdld-DkUsyXFQ6aHbuaV2Nj-cBV_qT5-FKw_qPt01HOMRQu0Z5M1jFIxOdeLqlblRSLFOJVHQ" alt="Alex, Anam AI technical interviewer conducting a live one-to-one video interview" class="absolute inset-0 w-full h-full object-cover object-top">
+        <!-- Subtle top & bottom gradient scrims for legible overlays without covering face -->
+        <div class="absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-surface/85 to-transparent pointer-events-none"></div>
+        <div class="absolute inset-x-0 bottom-0 h-64 bg-gradient-to-t from-surface/95 via-surface/75 to-transparent pointer-events-none"></div>
+
+        <!-- Top Video Overlay Bar: Interviewer Name + Track + Live Anam State -->
+        <div class="relative z-10 p-gutter-md sm:p-gutter-lg flex flex-wrap items-center justify-between gap-gutter-sm">
+          <!-- Left: Alex Identity & Category -->
+          <div class="flex flex-wrap items-center gap-gutter-sm">
+            <div class="px-3.5 py-1.5 rounded-full bg-surface/80 backdrop-blur-md flex items-center gap-gutter-sm">
+              <span class="w-2.5 h-2.5 rounded-full bg-success"></span>
+              <span class="font-label text-label-lg text-on-surface" data-design-text-token="label-lg">Alex</span>
+              <span class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">AI Technical Interviewer</span>
+            </div>
+            <span class="hidden sm:inline-flex px-3 py-1.5 rounded-full bg-surface/75 backdrop-blur-md font-label text-label-sm text-accent-soft" data-design-text-token="label-sm">Frontend Engineering · Medium</span>
+          </div>
+
+          <!-- Right: Live Anam State Indicator + State Preview Switcher -->
+          <div class="flex flex-wrap items-center gap-gutter-xs">
+            <div id="anam-state-pill" class="px-3.5 py-1.5 rounded-full bg-accent-container/90 backdrop-blur-md text-on-accent-container flex items-center gap-gutter-sm">
+              <div id="anam-waveform" class="flex items-center gap-0.5 h-4" aria-hidden="true">
+                <span class="wave-bar w-0.5 h-3 rounded-full bg-accent-soft"></span>
+                <span class="wave-bar w-0.5 h-4 rounded-full bg-accent-soft"></span>
+                <span class="wave-bar w-0.5 h-2.5 rounded-full bg-accent-soft"></span>
+                <span class="wave-bar w-0.5 h-3.5 rounded-full bg-accent-soft"></span>
+              </div>
+              <span id="anam-state-text" class="font-label text-label-sm" data-design-text-token="label-sm">Alex is speaking</span>
+            </div>
+
+            <!-- Compact State Selector for previewing all 6 states -->
+            <label for="anam-state-select" class="sr-only">Preview Anam interviewer state</label>
+            <select id="anam-state-select" class="rounded-full bg-surface/80 backdrop-blur-md border border-outline-variant/70 px-3 py-1.5 font-label text-label-sm text-on-surface-variant focus:border-primary focus-visible:ring-2 focus-visible:ring-primary focus:outline-none">
+              <option value="speaking" selected>State: Speaking</option>
+              <option value="listening">State: Listening</option>
+              <option value="thinking">State: Thinking</option>
+              <option value="processing">State: Processing</option>
+              <option value="evaluating">State: Evaluating</option>
+              <option value="next">State: Next Question</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Secondary Answer / Feedback Workspace Overlay (appears only when Text, Code, or Feedback is active, keeping Alex visible) -->
+        <div id="secondary-workspace" class="hidden relative z-20 mx-gutter-md sm:mx-gutter-lg mb-gutter-sm rounded-xl bg-surface-container/95 backdrop-blur-md border border-outline-variant/80 p-gutter-md sm:p-gutter-lg shadow-2xl">
+          <!-- Text / Code Editor View -->
+          <div id="editor-panel" class="hidden flex flex-col gap-gutter-sm">
+            <div class="flex items-center justify-between gap-gutter-sm">
+              <div class="flex items-center gap-gutter-sm">
+                <span id="editor-mode-badge" class="px-3 py-1 rounded-full bg-primary-container text-on-primary-container font-label text-label-sm" data-design-text-token="label-sm">Text Answer</span>
+                <span class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Alex stays live above while you compose your response</span>
+              </div>
+              <button type="button" id="close-workspace-btn" aria-label="Close answer panel" class="p-1.5 rounded-md text-on-surface-variant hover:text-on-surface">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">close</span>
+              </button>
+            </div>
+            <textarea id="answer-textarea" rows="4" placeholder="Type your response here..." class="w-full rounded-md bg-surface-container-low border border-outline-variant p-gutter-md font-body text-body-md text-on-surface placeholder:text-on-surface-variant/60 focus:border-primary focus:ring-2 focus:ring-primary/30 focus:outline-none"></textarea>
+          </div>
+
+          <!-- Evaluation / Feedback View -->
+          <div id="feedback-panel" class="hidden flex flex-col gap-gutter-md">
+            <div class="flex flex-wrap items-center justify-between gap-gutter-sm">
+              <div class="flex items-center gap-gutter-sm">
+                <span class="px-3 py-1 rounded-full bg-success-container text-on-success-container font-label text-label-sm tabular-nums" data-design-text-token="label-sm">Score: 90 / 100</span>
+                <span class="font-headline text-title-md text-on-surface" data-design-text-token="title-md">Alex&#39;s Evaluation</span>
+              </div>
+              <button type="button" id="next-question-btn" class="inline-flex items-center gap-gutter-xs px-4 py-2 rounded-md bg-primary text-on-primary font-label text-label-lg hover:bg-primary-soft active:scale-95 transition-all cta-glow">
+                <span data-design-text-token="label-lg">Next Question</span>
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_forward</span>
+              </button>
+            </div>
+            <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">
+              Strong implementation of timer cleanup and `immediate` flag handling. Mentioning `this` context binding and return value caching would make it complete.
+            </p>
+          </div>
+        </div>
+
+        <!-- 3. COMPACT QUESTION PANEL (Near bottom of video, never covering Alex's face) -->
+        <div class="relative z-10 p-gutter-md sm:p-gutter-lg pt-0">
+          <div class="rounded-xl bg-surface-container/85 backdrop-blur-md border border-outline-variant/60 p-gutter-md sm:p-gutter-lg flex flex-col gap-gutter-sm">
+            <div class="flex flex-wrap items-center justify-between gap-gutter-sm">
+              <div class="flex flex-wrap items-center gap-gutter-xs">
+                <span class="px-2.5 py-0.5 rounded-full bg-primary-container text-on-primary-container font-label text-label-sm tabular-nums" data-design-text-token="label-sm">Question 1</span>
+                <span class="px-2.5 py-0.5 rounded-full bg-accent-container text-on-accent-container font-label text-label-sm" data-design-text-token="label-sm">JavaScript / React</span>
+                <span class="px-2.5 py-0.5 rounded-full bg-surface-container-high text-on-surface-variant font-label text-label-sm" data-design-text-token="label-sm">Medium</span>
+              </div>
+
+              <button type="button" id="hint-toggle-btn" class="inline-flex items-center gap-gutter-xs px-3 py-1 rounded-full bg-warning-container/80 text-on-warning-container font-label text-label-sm hover:opacity-90 transition-opacity">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">lightbulb</span>
+                <span data-design-text-token="label-sm">Hint</span>
+              </button>
+            </div>
+
+            <p id="current-question-text" class="font-title text-title-md sm:text-title-lg text-on-surface" data-design-text-token="title-lg">
+              “How would you implement a custom debounce function that supports an immediate execution option?”
+            </p>
+
+            <div id="question-hint-box" class="hidden pt-gutter-xs border-t border-outline-variant/50">
+              <p class="font-body text-body-sm text-on-warning-container" data-design-text-token="body-sm">
+                Hint: Track a timeout ID in a closure, check `!timeout &amp;&amp; immediate` before scheduling, and clear the timer on each new invocation.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- 4. BOTTOM ANSWER CONTROL DOCK -->
+    <footer class="sticky bottom-0 z-40 bg-surface-container-low/95 backdrop-blur-md border-t border-outline-variant/60 px-gutter-md py-gutter-md">
+      <div class="max-w-5xl mx-auto flex flex-wrap items-center justify-between gap-gutter-sm">
+        <!-- Left: Audio & Recording Circular Controls -->
+        <div class="flex items-center gap-gutter-sm">
+          <button type="button" id="mic-toggle-btn" aria-label="Toggle microphone" class="w-12 h-12 rounded-full bg-surface-container border border-outline-variant text-on-surface hover:border-primary active:scale-95 transition-all flex items-center justify-center">
+            <span id="mic-toggle-icon" class="material-symbols-outlined text-title-lg" aria-hidden="true">mic</span>
+          </button>
+
+          <button type="button" id="record-toggle-btn" class="inline-flex items-center gap-gutter-sm px-5 py-3 rounded-full bg-accent-container text-on-accent-container border border-accent/40 hover:border-accent active:scale-95 transition-all font-label text-label-lg">
+            <span id="record-toggle-icon" class="material-symbols-outlined text-title-md" aria-hidden="true">graphic_eq</span>
+            <span id="record-toggle-label" data-design-text-token="label-lg">Speak</span>
+          </button>
+        </div>
+
+        <!-- Center: Secondary Answer Modes (Text / Code) -->
+        <div class="flex items-center gap-gutter-sm">
+          <button type="button" id="text-mode-btn" class="inline-flex items-center gap-gutter-xs px-4 py-2.5 rounded-full bg-surface-container border border-outline-variant text-on-surface-variant hover:text-on-surface hover:border-primary active:scale-95 transition-all font-label text-label-lg">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">notes</span>
+            <span data-design-text-token="label-lg">Text Answer</span>
+          </button>
+
+          <button type="button" id="code-mode-btn" class="inline-flex items-center gap-gutter-xs px-4 py-2.5 rounded-full bg-surface-container border border-outline-variant text-on-surface-variant hover:text-on-surface hover:border-accent active:scale-95 transition-all font-label text-label-lg">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">code</span>
+            <span data-design-text-token="label-lg">Code Answer</span>
+          </button>
+        </div>
+
+        <!-- Right: Submit Answer -->
+        <button type="button" id="submit-answer-btn" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="inline-flex items-center justify-center gap-gutter-sm px-6 py-3 rounded-full bg-primary text-on-primary font-label hover:bg-primary-soft active:scale-95 transition-all duration-state-change ease-state-change cta-glow">
+          <span class="font-label text-label-lg" data-design-text-token="label-lg">Submit Answer</span>
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">send</span>
+        </button>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      var stateLabels = {
+        speaking: { text: 'Alex is speaking', cls: 'bg-accent-container/90 text-on-accent-container', wave: true },
+        listening: { text: 'Alex is listening', cls: 'bg-success-container/90 text-on-success-container', wave: true },
+        thinking: { text: 'Alex is thinking...', cls: 'bg-primary-container/90 text-on-primary-container', wave: false },
+        processing: { text: 'Processing answer...', cls: 'bg-primary-container/90 text-on-primary-container', wave: false },
+        evaluating: { text: 'Evaluating response...', cls: 'bg-warning-container/90 text-on-warning-container', wave: false },
+        next: { text: 'Asking next question', cls: 'bg-accent-container/90 text-on-accent-container', wave: true }
+      };
+
+      var stateSelect = document.getElementById('anam-state-select');
+      var statePill = document.getElementById('anam-state-pill');
+      var stateText = document.getElementById('anam-state-text');
+      var waveform = document.getElementById('anam-waveform');
+
+      function setAnamState(key) {
+        var cfg = stateLabels[key] || stateLabels.speaking;
+        if (stateText) stateText.textContent = cfg.text;
+        if (statePill) {
+          statePill.className = 'px-3.5 py-1.5 rounded-full backdrop-blur-md flex items-center gap-gutter-sm ' + cfg.cls;
+        }
+        if (waveform) waveform.classList.toggle('hidden', !cfg.wave);
+        if (stateSelect) stateSelect.value = key;
+      }
+
+      if (stateSelect) {
+        stateSelect.addEventListener('change', function () {
+          setAnamState(stateSelect.value);
+        });
+      }
+
+      var hintBtn = document.getElementById('hint-toggle-btn');
+      var hintBox = document.getElementById('question-hint-box');
+      if (hintBtn && hintBox) {
+        hintBtn.addEventListener('click', function () {
+          hintBox.classList.toggle('hidden');
+        });
+      }
+
+      var micBtn = document.getElementById('mic-toggle-btn');
+      var micIcon = document.getElementById('mic-toggle-icon');
+      if (micBtn && micIcon) {
+        micBtn.addEventListener('click', function () {
+          var muted = micIcon.textContent.trim() === 'mic_off';
+          micIcon.textContent = muted ? 'mic' : 'mic_off';
+        });
+      }
+
+      var recBtn = document.getElementById('record-toggle-btn');
+      var recLabel = document.getElementById('record-toggle-label');
+      var recording = false;
+      if (recBtn && recLabel) {
+        recBtn.addEventListener('click', function () {
+          recording = !recording;
+          recLabel.textContent = recording ? 'Stop Recording' : 'Speak';
+          setAnamState(recording ? 'listening' : 'speaking');
+        });
+      }
+
+      var workspace = document.getElementById('secondary-workspace');
+      var editorPanel = document.getElementById('editor-panel');
+      var feedbackPanel = document.getElementById('feedback-panel');
+      var editorBadge = document.getElementById('editor-mode-badge');
+      var textarea = document.getElementById('answer-textarea');
+      var textBtn = document.getElementById('text-mode-btn');
+      var codeBtn = document.getElementById('code-mode-btn');
+      var closeBtn = document.getElementById('close-workspace-btn');
+      var submitBtn = document.getElementById('submit-answer-btn');
+      var nextBtn = document.getElementById('next-question-btn');
+
+      function openEditor(mode) {
+        workspace.classList.remove('hidden');
+        editorPanel.classList.remove('hidden');
+        feedbackPanel.classList.add('hidden');
+        if (mode === 'code') {
+          editorBadge.textContent = 'Code Answer';
+          textarea.classList.add('font-mono');
+          textarea.placeholder = 'function debounce(fn, wait, immediate = false) {\n  // Write your implementation here\n}';
+        } else {
+          editorBadge.textContent = 'Text Answer';
+          textarea.classList.remove('font-mono');
+          textarea.placeholder = 'Type your explanation here...';
+        }
+      }
+
+      if (textBtn) textBtn.addEventListener('click', function () { openEditor('text'); });
+      if (codeBtn) codeBtn.addEventListener('click', function () { openEditor('code'); });
+      if (closeBtn) closeBtn.addEventListener('click', function () { workspace.classList.add('hidden'); });
+
+      if (submitBtn) {
+        submitBtn.addEventListener('click', function () {
+          setAnamState('evaluating');
+          workspace.classList.remove('hidden');
+          editorPanel.classList.add('hidden');
+          feedbackPanel.classList.remove('hidden');
+        });
+      }
+
+      if (nextBtn) {
+        nextBtn.addEventListener('click', function () {
+          workspace.classList.add('hidden');
+          setAnamState('next');
+        });
+      }
+    })();
+  </script>
+
+
+</body></html>

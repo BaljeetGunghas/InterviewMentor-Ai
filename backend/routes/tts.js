@@ -15,8 +15,8 @@ router.post('/speak', authMiddleware, async (req, res) => {
       : await AnamPersona.findOne({ isDefault: true, isActive: true });
     const voiceId = persona?.voiceId || '21m00Tcm4TlvDq8ikWAM';
 
-    if (!process.env.ELEVENLABS_API_KEY) {
-      return res.status(503).json({ message: 'ElevenLabs not configured', fallback: true });
+    if (process.env.ENABLE_ELEVENLABS !== 'true' || !process.env.ELEVENLABS_API_KEY) {
+      return res.status(503).json({ message: 'ElevenLabs disabled', fallback: true });
     }
 
     const options = {

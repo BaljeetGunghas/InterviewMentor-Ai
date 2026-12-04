@@ -20,6 +20,7 @@ const userPayload = (u) => ({
   role: u.role, plan: u.plan, planExpiresAt: u.planExpiresAt,
   sessionsUsed: u.sessionsUsed, sessionsLimit: u.sessionsLimit,
   avatar: u.avatar, isVerified: u.isVerified,
+  createdAt: u.createdAt,
 });
 
 // POST /api/auth/signup

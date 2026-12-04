@@ -9,11 +9,17 @@ export function useTTS() {
   const token = () =>
     JSON.parse(localStorage.getItem("im-auth") || "{}").state?.token ?? "";
 
+  const stopAll = useCallback(() => {
+    if (audioRef.current) { audioRef.current.pause(); audioRef.current = null; }
+    if (typeof window !== "undefined") window.speechSynthesis?.cancel();
+    setSpeaking(false);
+  }, []);
+
   const speakBrowser = useCallback((text: string) => {
     if (typeof window === "undefined" || !window.speechSynthesis) return;
     window.speechSynthesis.cancel();
     const utt = new SpeechSynthesisUtterance(text);
-    utt.rate = 0.95;
+    utt.rate  = 0.95;
     utt.pitch = 1;
     utt.onstart = () => setSpeaking(true);
     utt.onend   = () => setSpeaking(false);
@@ -22,7 +28,10 @@ export function useTTS() {
   }, []);
 
   const speak = useCallback(async (text: string, personaId?: string) => {
-    stop();
+    // Stop anything currently playing
+    if (audioRef.current) { audioRef.current.pause(); audioRef.current = null; }
+    if (typeof window !== "undefined") window.speechSynthesis?.cancel();
+
     setSpeaking(true);
 
     try {
@@ -35,19 +44,19 @@ export function useTTS() {
         body: JSON.stringify({ text, personaId }),
       });
 
-      // ElevenLabs unavailable or credits expired — fall back to browser TTS
+      // ElevenLabs disabled / unavailable → browser TTS
       if (!res.ok || res.headers.get("content-type")?.includes("application/json")) {
         setSpeaking(false);
         speakBrowser(text);
         return;
       }
 
-      const blob = await res.blob();
-      const url  = URL.createObjectURL(blob);
+      const blob  = await res.blob();
+      const url   = URL.createObjectURL(blob);
       const audio = new Audio(url);
       audioRef.current = audio;
       audio.onended = () => { setSpeaking(false); URL.revokeObjectURL(url); };
-      audio.onerror = () => { setSpeaking(false); speakBrowser(text); };
+      audio.onerror = () => { setSpeaking(false); URL.revokeObjectURL(url); speakBrowser(text); };
       audio.play();
     } catch {
       setSpeaking(false);
@@ -55,12 +64,5 @@ export function useTTS() {
     }
   }, [speakBrowser]);
 
-  const stop = useCallback(() => {
-    audioRef.current?.pause();
-    audioRef.current = null;
-    if (typeof window !== "undefined") window.speechSynthesis?.cancel();
-    setSpeaking(false);
-  }, []);
-
-  return { speak, stop, speaking };
+  return { speak, stop: stopAll, speaking };
 }

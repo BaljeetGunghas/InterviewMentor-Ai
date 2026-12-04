@@ -12,6 +12,7 @@ interface User {
   avatar?: string;
   isVerified?: boolean;
   planExpiresAt?: string | null;
+  createdAt?: string;
 }
 
 interface AuthState {

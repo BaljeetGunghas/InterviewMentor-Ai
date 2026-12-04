@@ -20,6 +20,7 @@ app.use('/api/sessions', require('./routes/sessions'));
 app.use('/api/user', require('./routes/user'));
 app.use('/api/payment', require('./routes/payment'));
 app.use('/api/anam',    require('./routes/anam'));
+app.use('/api/tts',     require('./routes/tts'));
 
 app.use(require('./middleware/errorHandler'));
 

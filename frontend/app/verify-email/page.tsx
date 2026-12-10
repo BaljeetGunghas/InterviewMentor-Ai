@@ -1,12 +1,12 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import { CheckCircle2, XCircle, Loader2 } from "lucide-react";
 import Link from "next/link";
 import { useAuthStore } from "@/store/authStore";
 
-export default function VerifyEmailPage() {
+function VerifyEmailContent() {
   const searchParams = useSearchParams();
   const router = useRouter();
   const { updateUser, isAuthenticated } = useAuthStore();
@@ -65,4 +65,8 @@ export default function VerifyEmailPage() {
       </div>
     </div>
   );
+}
+
+export default function VerifyEmailPage() {
+  return <Suspense><VerifyEmailContent /></Suspense>;
 }

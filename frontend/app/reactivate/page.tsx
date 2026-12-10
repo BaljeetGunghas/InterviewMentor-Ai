@@ -1,11 +1,11 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { CheckCircle2, Loader2, XCircle } from "lucide-react";
 
-export default function ReactivatePage() {
+function ReactivateContent() {
   const params = useSearchParams();
   const token  = params.get("token");
   const [status, setStatus] = useState<"loading" | "success" | "error">("loading");
@@ -64,4 +64,8 @@ export default function ReactivatePage() {
       </div>
     </div>
   );
+}
+
+export default function ReactivatePage() {
+  return <Suspense><ReactivateContent /></Suspense>;
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import Link from "next/link";
 import {
@@ -125,7 +125,7 @@ function QuestionCard({ answer, num, isCoding }: { answer: Answer; num: number; 
 }
 
 /* ── Page ─────────────────────────────────────────────────────────── */
-export default function SessionDetailPage() {
+function SessionDetailContent() {
   const { id } = useParams<{ id: string }>();
   const { user, updateUser } = useAuthStore();
   const [session, setSession] = useState<Session | null>(null);
@@ -303,4 +303,8 @@ export default function SessionDetailPage() {
       </div>
     </div>
   );
+}
+
+export default function SessionDetailPage() {
+  return <Suspense><SessionDetailContent /></Suspense>;
 }

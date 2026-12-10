@@ -26,6 +26,19 @@ app.use(cors({
 }));
 app.use(express.json());
 
+// Health check
+const BUILD_DATE = new Date().toISOString();
+app.get('/', (req, res) => {
+  res.json({
+    status:    'ok',
+    service:   'InterviewMentor AI — Backend API',
+    version:   require('./package.json').version,
+    buildDate: BUILD_DATE,
+    uptime:    `${Math.floor(process.uptime())}s`,
+    env:       process.env.NODE_ENV || 'development',
+  });
+});
+
 // Routes
 app.use('/api/auth', require('./routes/auth'));
 app.use('/api/plans', require('./routes/plans'));

@@ -8,7 +8,22 @@ connectDB();
 
 const app = express();
 
-app.use(cors({ origin: process.env.CLIENT_URL, credentials: true }));
+const ALLOWED_ORIGINS = [
+  process.env.CLIENT_URL,
+  /\.netlify\.app$/,
+  /\.vercel\.app$/,
+].filter(Boolean);
+
+app.use(cors({
+  origin: (origin, cb) => {
+    if (!origin) return cb(null, true); // server-to-server / curl
+    const ok = ALLOWED_ORIGINS.some(o =>
+      typeof o === 'string' ? o === origin : o.test(origin)
+    );
+    cb(ok ? null : new Error('CORS not allowed'), ok);
+  },
+  credentials: true,
+}));
 app.use(express.json());
 
 // Routes
@@ -26,5 +41,10 @@ app.use('/api/pdf',    require('./routes/pdf'));
 
 app.use(require('./middleware/errorHandler'));
 
-const PORT = process.env.PORT || 5000;
-app.listen(PORT, () => console.log(`Server running on port ${PORT}`));
+// Local dev: start the server. Vercel uses the exported app as a handler.
+if (process.env.NODE_ENV !== 'production') {
+  const PORT = process.env.PORT || 5000;
+  app.listen(PORT, () => console.log(`Server running on port ${PORT}`));
+}
+
+module.exports = app;

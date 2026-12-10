@@ -4,18 +4,11 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, BarChart3, Crown, Loader2, Mic, Sparkles, TrendingUp, Trophy, Video } from "lucide-react";
 import { useAuthStore } from "@/store/authStore";
+import { useRoles } from "@/hooks/useRoles";
 import { PerformanceCharts, TrendPoint, RolePoint } from "@/components/dashboard/PerformanceCharts";
 
 const API   = process.env.NEXT_PUBLIC_API_URL;
 const token = () => JSON.parse(localStorage.getItem("im-auth") || "{}").state?.token ?? "";
-
-const ROLE_LABEL: Record<string, string> = {
-  frontend: "Frontend Dev", backend: "Backend Dev",
-  fullstack: "Full Stack",  systemdesign: "Sys Design", hr: "HR",
-};
-const ROLE_ICON: Record<string, string> = {
-  frontend: "⚛️", backend: "🛠️", fullstack: "🔗", systemdesign: "🏗️", hr: "🤝",
-};
 
 interface Session {
   _id: string; role: string; difficulty: string; status: string;
@@ -47,6 +40,11 @@ function fmtDate(d: string | null) {
 
 export default function DashboardPage() {
   const { user, updateUser } = useAuthStore();
+  const { roles } = useRoles();
+
+  // Build lookup maps from API data so new roles appear automatically
+  const ROLE_LABEL = Object.fromEntries(roles.map(r => [r.value, r.label]));
+  const ROLE_ICON  = Object.fromEntries(roles.map(r => [r.value, r.icon ?? "💼"]));
   const [sessions,   setSessions]   = useState<Session[]>([]);
   const [trendData,  setTrendData]  = useState<TrendPoint[]>([]);
   const [roleData,   setRoleData]   = useState<RolePoint[]>([]);

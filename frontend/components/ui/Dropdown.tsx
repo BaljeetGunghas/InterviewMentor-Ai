@@ -38,7 +38,7 @@ export function Dropdown({ id, value, onChange, options, placeholder, className 
       </button>
 
       {open && (
-        <div className="absolute top-full left-0 mt-1.5 z-50 w-full rounded-xl bg-[#1E293B] border border-slate-700 shadow-2xl overflow-hidden py-1">
+        <div className="absolute top-full left-0 mt-1.5 z-50 min-w-full w-max max-w-xs rounded-xl bg-[#1E293B] border border-slate-700 shadow-2xl overflow-hidden py-1">
           {options.map(opt => (
             <button key={opt.value} type="button"
               onClick={() => { onChange(opt.value); setOpen(false); }}
@@ -49,7 +49,7 @@ export function Dropdown({ id, value, onChange, options, placeholder, className 
               {opt.color
                 ? <span className={`w-2 h-2 rounded-full border shrink-0 ${opt.color}`} />
                 : <span className="w-2 h-2 shrink-0" />}
-              <span className="flex-1">{opt.label}</span>
+              <span className="flex-1 whitespace-nowrap">{opt.label}</span>
               {value === opt.value && <Check className="w-3.5 h-3.5 shrink-0" />}
             </button>
           ))}

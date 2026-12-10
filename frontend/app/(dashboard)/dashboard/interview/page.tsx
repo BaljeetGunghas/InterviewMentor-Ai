@@ -1,7 +1,7 @@
 "use client";
 
-import { useState } from "react";
-import { useRouter } from "next/navigation";
+import { Suspense, useEffect, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import { ArrowRight, Clock, Loader2, Mic, Shield, Sparkles, Zap } from "lucide-react";
 import { useRoles } from "@/hooks/useRoles";
 
@@ -14,10 +14,24 @@ const DIFFICULTIES = [
 const COUNTS = [5, 10, 15];
 
 export default function NewInterviewPage() {
-  const router = useRouter();
-  const { roles } = useRoles();
-  const [role, setRole]       = useState("fullstack");
-  const [difficulty, setDiff] = useState("medium");
+  return <Suspense><NewInterviewForm /></Suspense>;
+}
+
+function NewInterviewForm() {
+  const router       = useRouter();
+  const searchParams = useSearchParams();
+  const { roles }    = useRoles();
+
+  const [role, setRole]       = useState(searchParams.get("role") || "fullstack");
+  const [difficulty, setDiff] = useState(searchParams.get("diff") || "medium");
+
+  // Sync when navigating to this page with different query params (client-side nav)
+  useEffect(() => {
+    const r = searchParams.get("role");
+    const d = searchParams.get("diff");
+    if (r) setRole(r);
+    if (d) setDiff(d);
+  }, [searchParams]);
   const [count, setCount]     = useState(5);
   const [loading, setLoading] = useState(false);
 

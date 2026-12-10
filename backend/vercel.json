@@ -1,8 +1,6 @@
 {
-  "rewrites": [{ "source": "/(.*)", "destination": "/server.js" }],
+  "rewrites": [{ "source": "/(.*)", "destination": "/api/index" }],
   "functions": {
-    "server.js": {
-      "maxDuration": 60
-    }
+    "api/index.js": { "maxDuration": 60 }
   }
 }

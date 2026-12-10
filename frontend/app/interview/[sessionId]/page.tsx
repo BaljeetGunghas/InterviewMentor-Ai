@@ -32,7 +32,7 @@ type Stage        = "loading" | "streaming" | "question" | "submitting" | "feedb
 
 interface Evaluation { score: number; feedback: string; strengths: string[]; improvements: string[]; keywords: string[]; }
 interface Persona    { name: string; avatar: string; gender: string; personaId: string; avatarId?: string; imageUrl?: string; videoUrl?: string | null; }
-interface Session    { _id: string; role: string; difficulty: string; questions: string[]; answers: { questionIndex: number; score: number }[]; status: string; currentIndex: number; totalQuestions: number; }
+interface Session    { _id: string; role: string; difficulty: string; questions: string[]; answers: { questionIndex: number; score: number; answer: string }[]; questionMeta?: { type: string; skill: string }[]; status: string; currentIndex: number; totalQuestions: number; }
 interface Summary    { overallGrade: string; strongTopics: string[]; weakTopics: string[]; advice: string; avgScore: number; }
 
 /* Design tokens from Stitch spec */
@@ -481,7 +481,7 @@ function InterviewRoom() {
             title="Transcript">
             {showTranscript ? <PanelRightClose className="w-3.5 h-3.5" /> : <PanelRightOpen className="w-3.5 h-3.5" />}
           </button>
-          <button onClick={endSession} disabled={stage === "ending" || stage === "loading"}
+          <button onClick={endSession} disabled={stage === "ending"}
             className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-xs font-semibold transition-all hover:border-red-500/60 hover:text-red-400 active:scale-95 disabled:opacity-40"
             style={{ background: C.surfaceMid, borderColor: C.outline, color: "#CBD5E1" }}>
             {stage === "ending" ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <PhoneOff className="w-3.5 h-3.5" />}

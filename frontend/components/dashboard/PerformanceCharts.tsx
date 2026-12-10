@@ -56,7 +56,7 @@ export function PerformanceCharts({
               <CartesianGrid strokeDasharray="3 3" stroke="rgba(100,116,139,0.15)" />
               <XAxis dataKey="session" tick={{ fill: "#64748b", fontSize: 11 }} axisLine={false} tickLine={false} />
               <YAxis domain={[0, 100]} tick={{ fill: "#64748b", fontSize: 11 }} axisLine={false} tickLine={false} />
-              <Tooltip {...TooltipStyle} formatter={(v: number) => [`${v}`, "Score"]} />
+              <Tooltip {...TooltipStyle} formatter={(v) => [`${v ?? 0}`, "Score"]} />
               <Area type="monotone" dataKey="score" stroke="#7C3AED" strokeWidth={2.5}
                 fill="url(#scoreGrad)" dot={{ fill: "#7C3AED", strokeWidth: 0, r: 3 }}
                 activeDot={{ r: 5, fill: "#A476FF" }} />
@@ -90,7 +90,7 @@ export function PerformanceCharts({
               <CartesianGrid strokeDasharray="3 3" stroke="rgba(100,116,139,0.15)" vertical={false} />
               <XAxis dataKey="role" tick={{ fill: "#64748b", fontSize: 11 }} axisLine={false} tickLine={false} />
               <YAxis domain={[0, 100]} tick={{ fill: "#64748b", fontSize: 11 }} axisLine={false} tickLine={false} />
-              <Tooltip {...TooltipStyle} formatter={(v: number) => [`${v}`, "Avg Score"]} />
+              <Tooltip {...TooltipStyle} formatter={(v) => [`${v ?? 0}`, "Avg Score"]} />
               <Bar dataKey="score" radius={[6, 6, 0, 0]} fill="#06B6D4" />
             </BarChart>
           </ResponsiveContainer>

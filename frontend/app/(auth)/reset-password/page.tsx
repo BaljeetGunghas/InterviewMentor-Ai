@@ -1,13 +1,13 @@
 "use client";
 
-import { useState } from "react";
+import { Suspense, useState } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import Link from "next/link";
 import { ArrowRight, CheckCircle2, Loader2, XCircle } from "lucide-react";
 import { AuthCard } from "@/components/auth/AuthCard";
 import { InputField } from "@/components/auth/InputField";
 
-export default function ResetPasswordPage() {
+function ResetPasswordForm() {
   const searchParams = useSearchParams();
   const router       = useRouter();
   const token        = searchParams.get("token");
@@ -96,5 +96,13 @@ export default function ResetPasswordPage() {
         </form>
       )}
     </AuthCard>
+  );
+}
+
+export default function ResetPasswordPage() {
+  return (
+    <Suspense>
+      <ResetPasswordForm />
+    </Suspense>
   );
 }

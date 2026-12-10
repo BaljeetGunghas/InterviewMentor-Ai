@@ -2,11 +2,23 @@
 
 import { useRef, useState, useCallback } from "react";
 
-// Extend Window for browser speech recognition APIs
+/* Minimal Speech Recognition types (not in all TS DOM versions) */
+interface ISpeechRecognition extends EventTarget {
+  continuous: boolean;
+  interimResults: boolean;
+  lang: string;
+  start(): void;
+  stop(): void;
+  onresult:  ((e: { results: { [i: number]: { [i: number]: { transcript: string } }; length: number } }) => void) | null;
+  onerror:   ((e: { error: string }) => void) | null;
+  onend:     (() => void) | null;
+}
+interface ISpeechRecognitionCtor { new(): ISpeechRecognition; }
+
 declare global {
   interface Window {
-    SpeechRecognition?: new () => SpeechRecognition;
-    webkitSpeechRecognition?: new () => SpeechRecognition;
+    SpeechRecognition?: ISpeechRecognitionCtor;
+    webkitSpeechRecognition?: ISpeechRecognitionCtor;
   }
 }
 
@@ -18,7 +30,7 @@ interface UseSpeechToTextOptions {
 export function useSpeechToText({ onResult, onError }: UseSpeechToTextOptions = {}) {
   const [listening, setListening] = useState(false);
   const [supported, setSupported] = useState(true);
-  const recognitionRef = useRef<SpeechRecognition | null>(null);
+  const recognitionRef = useRef<ISpeechRecognition | null>(null);
 
   const start = useCallback(() => {
     const SR = window.SpeechRecognition ?? window.webkitSpeechRecognition;
@@ -33,14 +45,15 @@ export function useSpeechToText({ onResult, onError }: UseSpeechToTextOptions = 
     recognition.interimResults = true;
     recognition.lang           = "en-US";
 
-    recognition.onresult = (e: SpeechRecognitionEvent) => {
-      const transcript = Array.from(e.results)
-        .map((r: SpeechRecognitionResult) => r[0].transcript)
-        .join("");
+    recognition.onresult = (e) => {
+      let transcript = "";
+      for (let i = 0; i < e.results.length; i++) {
+        transcript += e.results[i][0].transcript;
+      }
       onResult?.(transcript);
     };
 
-    recognition.onerror = (e: SpeechRecognitionErrorEvent) => {
+    recognition.onerror = (e) => {
       setListening(false);
       onError?.(e.error);
     };

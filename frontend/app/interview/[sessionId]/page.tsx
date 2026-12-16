@@ -8,7 +8,7 @@ import dynamic from "next/dynamic";
 import {
   AlertCircle, ArrowLeft, CheckCircle2, ChevronDown, ChevronRight, Code2, FileText, Lightbulb, Maximize2, Minimize2,
   List, Loader2, Mic, MicOff, PhoneOff, Send, SkipForward, Sparkles,
-  TrendingUp, Trophy, XCircle, Clock, X, Radio, PanelRightOpen, PanelRightClose,
+  TrendingUp, Trophy, XCircle, Clock, X, Radio, PanelRightOpen, PanelRightClose, StopCircle,
 } from "lucide-react";
 import { AnimatePresence, motion } from "framer-motion";
 import { useFeatureFlags }   from "@/hooks/useFeatureFlags";
@@ -573,24 +573,41 @@ function InterviewRoom() {
           {/* Bottom: mic controls */}
           <div className="relative z-10 mt-auto p-3 md:p-4 flex items-center justify-center gap-3"
             style={{ background: `linear-gradient(to top, ${C.surfaceLow} 60%, transparent)` }}>
-            {micSupported && (
-              <button onClick={toggleMic} disabled={busy} aria-label="Toggle microphone"
-                className="w-12 h-12 rounded-full flex items-center justify-center border transition-all active:scale-95 disabled:opacity-40"
-                style={{
-                  background: listening ? C.accentCont : C.surfaceMid,
-                  borderColor: listening ? C.accent : C.outline,
-                  color: listening ? C.accentSoft : "#CBD5E1",
-                  boxShadow: listening ? `0 0 20px ${C.accent}50` : "none",
-                }}>
-                {listening ? <MicOff className="w-5 h-5" /> : <Mic className="w-5 h-5" />}
+
+            {/* Stop speaking — visible only while AI is speaking */}
+            {speaking && (
+              <button
+                onClick={() => { stopTTS(); anamStop(); }}
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full border text-sm font-semibold transition-all active:scale-95 animate-pulse"
+                style={{ background: "#3B0000", borderColor: "#EF444466", color: "#FCA5A5" }}>
+                <StopCircle className="w-4 h-4" />
+                Stop
               </button>
             )}
-            <button onClick={toggleMic} disabled={busy}
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full border text-sm font-semibold transition-all active:scale-95 disabled:opacity-40"
-              style={{ background: C.accentCont, borderColor: `${C.accent}66`, color: C.onAccentCont }}>
-              <Radio className="w-4 h-4" />
-              {listening ? "Stop" : "Speak"}
-            </button>
+
+            {/* Mic controls — hidden while AI is speaking */}
+            {!speaking && (
+              <>
+                {micSupported && (
+                  <button onClick={toggleMic} disabled={busy} aria-label="Toggle microphone"
+                    className="w-12 h-12 rounded-full flex items-center justify-center border transition-all active:scale-95 disabled:opacity-40"
+                    style={{
+                      background: listening ? C.accentCont : C.surfaceMid,
+                      borderColor: listening ? C.accent : C.outline,
+                      color: listening ? C.accentSoft : "#CBD5E1",
+                      boxShadow: listening ? `0 0 20px ${C.accent}50` : "none",
+                    }}>
+                    {listening ? <MicOff className="w-5 h-5" /> : <Mic className="w-5 h-5" />}
+                  </button>
+                )}
+                <button onClick={toggleMic} disabled={busy}
+                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full border text-sm font-semibold transition-all active:scale-95 disabled:opacity-40"
+                  style={{ background: C.accentCont, borderColor: `${C.accent}66`, color: C.onAccentCont }}>
+                  <Radio className="w-4 h-4" />
+                  {listening ? "Stop" : "Speak"}
+                </button>
+              </>
+            )}
           </div>
         </div>
 

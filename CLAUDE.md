@@ -7,7 +7,8 @@
 - Use as few tokens as possible. Respond quickly and keep answers concise.
 
 ## Git
-- When I say **"good"**, review the current changes, commit only the relevant approved work using a concise, descriptive commit message, then push to the current branch. If there are no changes, say so.
+- **During work**: commit changes locally only — do NOT push unless told.
+- When I say **"good"**: review changes, commit any uncommitted work, then **push** to the current branch. If nothing to push, say so.
 - End every commit message with: `Co-Authored-By: Claude Sonnet 4.6 <noreply@anthropic.com>`
 - Never commit `.env` or `.env.local`. Always commit `.env.example` and `.env.local.example`.
 

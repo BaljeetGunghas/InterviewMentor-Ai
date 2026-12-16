@@ -14,36 +14,30 @@ const ROLE_LABEL = {
   dsa:         'Data Structures & Algorithms',
 };
 
-/* Light-theme palette — prints cleanly */
 const C = {
-  /* backgrounds */
   pageBg:      '#FFFFFF',
-  headerBg:    '#1E1B4B',   // deep indigo
   cardBg:      '#F8FAFC',
   cardBorder:  '#E2E8F0',
-  accentBar:   '#7C3AED',   // violet
-
-  /* text */
-  headerText:  '#FFFFFF',
+  accentBar:   '#7C3AED',
   headingText: '#0F172A',
   bodyText:    '#334155',
   mutedText:   '#64748B',
-
-  /* semantic */
   green:       '#16A34A',
   greenBg:     '#F0FDF4',
   greenBorder: '#BBF7D0',
+  greenText:   '#15803D',
   amber:       '#D97706',
   amberBg:     '#FFFBEB',
   amberBorder: '#FDE68A',
+  amberText:   '#92400E',
   cyan:        '#0891B2',
   cyanBg:      '#ECFEFF',
   cyanBorder:  '#A5F3FC',
-  red:         '#DC2626',
-  violet:      '#7C3AED',
-  violetBg:    '#F5F3FF',
-  violetBorder:'#DDD6FE',
+  cyanText:    '#0E7490',
 };
+
+const GAP = 8;
+const PAD = 12;
 
 /* ── helpers ─────────────────────────────────────────────── */
 function gradeColor(score) {
@@ -59,62 +53,47 @@ function gradeLetterColor(letter) {
   return '#DC2626';
 }
 function fmtDuration(secs) {
-  if (!secs) return '—';
+  if (!secs) return '0m 00s';
   const m = Math.floor(secs / 60), s = secs % 60;
   return `${m}m ${String(s).padStart(2, '0')}s`;
 }
 
-/** Strip markdown + fix every Unicode variant that PDFKit Latin-1 can't handle */
+/** Strip markdown + fix every Unicode hyphen variant */
 function clean(raw) {
   if (!raw) return '';
   return raw
-    // code fences
-    .replace(/```[\w]*\n?/g, '\n')
-    // inline code
+    .replace(/```[\w]*\n?/g, '\n').replace(/```/g, '')
     .replace(/`([^`\n]+)`/g, '$1')
-    // bold / italic
-    .replace(/\*\*([^*]+)\*\*/g, '$1')
-    .replace(/\*([^*]+)\*/g, '$1')
-    // markdown headers
+    .replace(/\*\*([^*]+)\*\*/g, '$1').replace(/\*([^*]+)\*/g, '$1')
     .replace(/^#{1,6}\s+/gm, '')
-    // Unicode hyphens → ASCII hyphen (fixes "data?fetching" etc.)
     .replace(/[­‐‑‒–—―−]/g, '-')
-    // Unicode quotes
-    .replace(/[‘’]/g, "'")
-    .replace(/[“”]/g, '"')
-    // Other common Unicode
-    .replace(/…/g, '...')
-    .replace(/[•·‣▪]/g, '*')
-    .replace(/[→➡]/g, '->')
-    .replace(/[←]/g, '<-')
-    .replace(/×/g, 'x')
-    .replace(/÷/g, '/')
-    .replace(/≤/g, '<=')
-    .replace(/≥/g, '>=')
-    .replace(/ /g, ' ')   // non-breaking space
-    // remove remaining non-Latin-1
+    .replace(/[‘’]/g, "'").replace(/[“”]/g, '"')
+    .replace(/…/g, '...').replace(/[•·‣▪]/g, '*')
+    .replace(/[→➡]/g, '->').replace(/×/g, 'x')
+    .replace(/[≤]/g, '<=').replace(/[≥]/g, '>=')
+    .replace(/ /g, ' ')
     .replace(/[^\x00-\xFF]/g, '')
     .replace(/\n{3,}/g, '\n\n')
     .trim();
 }
 
+/** Clamp text length — PDF is a summary, not a full code dump */
+function clamp(text, max = 500) {
+  if (!text || text.length <= max) return text;
+  return text.slice(0, max).trimEnd() + '\n... [truncated for brevity]';
+}
+
 function textH(doc, text, width, size) {
   return doc.fontSize(size).heightOfString(text || ' ', { width });
 }
-
-/** Filled rounded rect */
 function fillRect(doc, x, y, w, h, r, fill) {
   doc.save().roundedRect(x, y, w, h, r).fill(fill).restore();
 }
-
-/** Outlined rounded rect */
 function outlineRect(doc, x, y, w, h, r, fill, stroke) {
   doc.save().roundedRect(x, y, w, h, r).fillAndStroke(fill, stroke).restore();
 }
-
-/** Horizontal rule */
-function hr(doc, x, y, w, color = C.cardBorder) {
-  doc.save().moveTo(x, y).lineTo(x + w, y).strokeColor(color).lineWidth(0.5).stroke().restore();
+function hr(doc, x, y, w, color) {
+  doc.save().moveTo(x, y).lineTo(x + w, y).strokeColor(color || C.cardBorder).lineWidth(0.5).stroke().restore();
 }
 
 /* ── GET /api/pdf/interview/:id ──────────────────────────── */
@@ -132,52 +111,52 @@ router.get('/interview/:id', authMiddleware, async (req, res) => {
     res.setHeader('Content-Disposition', `attachment; filename="interview-report-${session._id}.pdf"`);
     doc.pipe(res);
 
-    const PW  = doc.page.width;
-    const PH  = doc.page.height;
-    const ML  = 44;           // margin left
-    const MR  = 44;           // margin right
-    const W   = PW - ML - MR; // usable width
+    const PW = doc.page.width;
+    const PH = doc.page.height;
+    const ML = 44, MR = 44;
+    const W  = PW - ML - MR;
 
-    const role      = ROLE_LABEL[session.role] ?? session.role;
-    const diff      = session.difficulty.charAt(0).toUpperCase() + session.difficulty.slice(1);
-    const score     = session.totalScore ?? (session.avgScore ? Math.round(session.avgScore * 10) : 0);
-    const grade     = session.overallGrade ?? '—';
-    const scoreCol  = gradeColor(score);
-    const gradeCol  = gradeLetterColor(grade);
+    const role     = ROLE_LABEL[session.role] ?? session.role;
+    const diff     = session.difficulty.charAt(0).toUpperCase() + session.difficulty.slice(1);
+    const score    = session.totalScore ?? (session.avgScore ? Math.round(session.avgScore * 10) : 0);
+    const grade    = session.overallGrade ?? '—';
+    const scoreCol = gradeColor(score);
     const endedDate = session.endedAt
       ? new Date(session.endedAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })
       : '—';
 
     /* ══════════════════════════════════════════════════════════
-       HEADER BAND
+       HEADER
     ══════════════════════════════════════════════════════════ */
     const HDR_H = 148;
-    doc.rect(0, 0, PW, HDR_H).fill(C.headerBg);
-    // accent bottom bar
+
+    // gradient: dark navy left → violet right
+    const grad = doc.linearGradient(0, 0, PW, 0);
+    grad.stop(0, '#0F172A').stop(1, '#3B0764');
+    doc.rect(0, 0, PW, HDR_H).fill(grad);
     doc.rect(0, HDR_H - 4, PW, 4).fill(C.accentBar);
 
-    // Brand
     doc.fillColor('#A5B4FC').fontSize(9).font('Helvetica-Bold')
       .text('INTERVIEWMENTOR AI', ML, 28, { lineBreak: false });
-
-    // Title
-    doc.fillColor(C.headerText).fontSize(20).font('Helvetica-Bold')
+    doc.fillColor('#FFFFFF').fontSize(20).font('Helvetica-Bold')
       .text('Interview Performance Report', ML, 46, { lineBreak: false });
-
-    // Subtitle
     doc.fillColor('#CBD5E1').fontSize(10).font('Helvetica')
       .text(`${role}  ·  ${diff} difficulty  ·  ${endedDate}`, ML, 72, { lineBreak: false });
 
-    // Score badge (right side)
-    const BX = PW - MR - 90, BY = 20, BW = 90, BH = 110;
-    outlineRect(doc, BX, BY, BW, BH, 10, '#FFFFFF14', '#FFFFFF30');
+    /* Score badge — solid score-color background, white text */
+    const BX = PW - MR - 88, BY = 18, BW = 88, BH = 112;
+    fillRect(doc, BX, BY, BW, BH, 10, scoreCol);
 
-    doc.fillColor(scoreCol).fontSize(34).font('Helvetica-Bold')
-      .text(String(score), BX, BY + 18, { width: BW, align: 'center', lineBreak: false });
-    doc.fillColor(gradeCol).fontSize(16).font('Helvetica-Bold')
-      .text(grade, BX, BY + 58, { width: BW, align: 'center', lineBreak: false });
-    doc.fillColor('#94A3B8').fontSize(8).font('Helvetica')
-      .text('OVERALL', BX, BY + 80, { width: BW, align: 'center', lineBreak: false });
+    doc.fillColor('#FFFFFF').fontSize(36).font('Helvetica-Bold')
+      .text(String(score), BX, BY + 16, { width: BW, align: 'center', lineBreak: false });
+
+    doc.fillColor('#FFFFFF').fontSize(18).font('Helvetica-Bold')
+      .text(grade, BX, BY + 60, { width: BW, align: 'center', lineBreak: false });
+
+    doc.save().opacity(0.75)
+      .fillColor('#FFFFFF').fontSize(8).font('Helvetica')
+      .text('OVERALL', BX, BY + 86, { width: BW, align: 'center', lineBreak: false })
+      .restore();
 
     /* ══════════════════════════════════════════════════════════
        STATS ROW
@@ -188,7 +167,6 @@ router.get('/interview/:id', authMiddleware, async (req, res) => {
       { label: 'DURATION',  value: fmtDuration(session.duration) },
       { label: 'AVG SCORE', value: session.avgScore ? session.avgScore.toFixed(1) + '/10' : '—' },
     ];
-
     const SY = HDR_H + 16;
     const SW = (W - (stats.length - 1) * 10) / stats.length;
 
@@ -204,23 +182,21 @@ router.get('/interview/:id', authMiddleware, async (req, res) => {
     let curY = SY + 66;
 
     /* ══════════════════════════════════════════════════════════
-       TOPICS: STRONG / NEEDS WORK
+       TOPICS
     ══════════════════════════════════════════════════════════ */
     const strong = session.strongTopics ?? [];
     const weak   = session.weakTopics   ?? [];
 
     if (strong.length || weak.length) {
       const halfW = Math.floor(W / 2) - 5;
-      const PAD = 10;
 
-      // Measure heights dynamically
-      const strongH = strong.reduce((acc, t) =>
+      const strongLines = strong.reduce((acc, t) =>
         acc + textH(doc, `• ${clean(t)}`, halfW - PAD * 2, 9) + 3, 0);
-      const weakH = weak.reduce((acc, t) =>
+      const weakLines = weak.reduce((acc, t) =>
         acc + textH(doc, `• ${clean(t)}`, halfW - PAD * 2, 9) + 3, 0);
 
-      const leftH  = strong.length ? 14 + strongH + PAD * 2 : 0;
-      const rightH = weak.length   ? 14 + weakH   + PAD * 2 : 0;
+      const leftH  = strong.length ? PAD * 2 + 14 + strongLines : 0;
+      const rightH = weak.length   ? PAD * 2 + 14 + weakLines   : 0;
       const boxH   = Math.max(leftH, rightH, 44);
 
       if (strong.length) {
@@ -230,13 +206,11 @@ router.get('/interview/:id', authMiddleware, async (req, res) => {
         let ty = curY + PAD + 14;
         strong.forEach(t => {
           const txt = `• ${clean(t)}`;
-          const lh  = textH(doc, txt, halfW - PAD * 2, 9);
-          doc.fillColor(C.green).fontSize(9).font('Helvetica')
+          doc.fillColor(C.greenText).fontSize(9).font('Helvetica')
             .text(txt, ML + PAD, ty, { width: halfW - PAD * 2 });
-          ty += lh + 3;
+          ty += textH(doc, txt, halfW - PAD * 2, 9) + 3;
         });
       }
-
       if (weak.length) {
         const wx = ML + halfW + 10;
         outlineRect(doc, wx, curY, halfW, boxH, 8, C.amberBg, C.amberBorder);
@@ -245,13 +219,11 @@ router.get('/interview/:id', authMiddleware, async (req, res) => {
         let ty = curY + PAD + 14;
         weak.forEach(t => {
           const txt = `• ${clean(t)}`;
-          const lh  = textH(doc, txt, halfW - PAD * 2, 9);
-          doc.fillColor(C.amber).fontSize(9).font('Helvetica')
+          doc.fillColor(C.amberText).fontSize(9).font('Helvetica')
             .text(txt, wx + PAD, ty, { width: halfW - PAD * 2 });
-          ty += lh + 3;
+          ty += textH(doc, txt, halfW - PAD * 2, 9) + 3;
         });
       }
-
       curY += boxH + 12;
     }
 
@@ -259,33 +231,31 @@ router.get('/interview/:id', authMiddleware, async (req, res) => {
        AI SESSION SUMMARY
     ══════════════════════════════════════════════════════════ */
     if (session.advice) {
-      const adviceText = clean(session.advice);
-      const PAD = 12;
-      const advH = textH(doc, adviceText, W - PAD * 2, 9) + PAD * 2 + 16;
+      const advText = clean(session.advice);
+      const advH = PAD * 2 + 14 + textH(doc, advText, W - PAD * 2, 9);
       outlineRect(doc, ML, curY, W, advH, 8, C.cyanBg, C.cyanBorder);
       doc.fillColor(C.cyan).fontSize(8).font('Helvetica-Bold')
         .text('AI SESSION SUMMARY', ML + PAD, curY + PAD, { lineBreak: false });
-      doc.fillColor('#0E7490').fontSize(9).font('Helvetica')
-        .text(adviceText, ML + PAD, curY + PAD + 16, { width: W - PAD * 2 });
+      doc.fillColor(C.cyanText).fontSize(9).font('Helvetica')
+        .text(advText, ML + PAD, curY + PAD + 14, { width: W - PAD * 2 });
       curY += advH + 14;
     }
 
     /* ══════════════════════════════════════════════════════════
        QUESTION-BY-QUESTION HEADER
     ══════════════════════════════════════════════════════════ */
-    if (curY + 30 > PH - 60) { doc.addPage(); doc.rect(0,0,PW,PH).fill(C.pageBg); curY = 44; }
+    if (curY + 30 > PH - 60) { doc.addPage(); doc.rect(0, 0, PW, PH).fill('#FFFFFF'); curY = 44; }
     doc.fillColor(C.headingText).fontSize(13).font('Helvetica-Bold')
       .text('Question-by-Question Review', ML, curY, { lineBreak: false });
-    curY += 8;
-    hr(doc, ML, curY + 10, W, '#CBD5E1');
-    curY += 22;
+    hr(doc, ML, curY + 20, W, '#CBD5E1');
+    curY += 30;
 
     /* ══════════════════════════════════════════════════════════
        QUESTION CARDS
     ══════════════════════════════════════════════════════════ */
     const answeredMap = Object.fromEntries((session.answers ?? []).map(a => [a.questionIndex, a]));
     const totalQ = session.totalQuestions ?? 5;
-    const PAD = 12;
+    const halfColW = Math.floor((W - PAD * 2 - 8) / 2);
 
     for (let i = 0; i < totalQ; i++) {
       const ans  = answeredMap[i];
@@ -295,7 +265,7 @@ router.get('/interview/:id', authMiddleware, async (req, res) => {
 
       /* ── Skipped ── */
       if (!ans) {
-        if (curY + 36 > PH - 50) { doc.addPage(); doc.rect(0,0,PW,PH).fill(C.pageBg); curY = 44; }
+        if (curY + 36 > PH - 50) { doc.addPage(); doc.rect(0, 0, PW, PH).fill('#FFFFFF'); curY = 44; }
         outlineRect(doc, ML, curY, W, 30, 6, C.cardBg, C.cardBorder);
         doc.fillColor(C.mutedText).fontSize(8).font('Helvetica-Bold')
           .text(`Q${i + 1}`, ML + PAD, curY + 10, { lineBreak: false });
@@ -305,66 +275,68 @@ router.get('/interview/:id', authMiddleware, async (req, res) => {
         continue;
       }
 
-      /* ── Measure card height ── */
-      const qText = clean(ans.question);
-      const aText = clean(ans.answer) || 'No answer provided.';
-      const fText = clean(ans.feedback);
+      /* ── Prepare text (truncate code answers to prevent page explosion) ── */
+      const qText  = clamp(clean(ans.question), 400);
+      const aText  = clamp(clean(ans.answer) || 'No answer provided.', 500);
+      const fText  = clean(ans.feedback);
       const strengths    = (fb?.strengths    ?? []).map(clean).filter(Boolean);
       const improvements = (fb?.improvements ?? []).map(clean).filter(Boolean);
 
-      const colW  = Math.floor((W - PAD * 2) / 2) - 6;
-      const qH    = textH(doc, qText, W - PAD * 2, 9);
-      const aH    = textH(doc, aText, W - PAD * 2, 9);
+      /* ── Measure card sections ── */
+      const qH = textH(doc, qText, W - PAD * 2, 9);
+      const aH = textH(doc, aText, W - PAD * 2, 9);
 
-      const strH  = strengths.reduce((a, s) =>
-        a + textH(doc, `• ${s}`, colW, 8.5) + 2, 0);
-      const impH  = improvements.reduce((a, m) =>
-        a + textH(doc, `• ${m}`, colW, 8.5) + 2, 0);
-      const siH   = (strengths.length || improvements.length)
-        ? 14 + Math.max(strH, impH) + 8 : 0;
+      // Strengths / Improvements — two columns, height = max of both
+      const strH = strengths.reduce((a, s) => a + textH(doc, `• ${s}`, halfColW, 8.5) + 3, 0);
+      const impH = improvements.reduce((a, m) => a + textH(doc, `• ${m}`, halfColW, 8.5) + 3, 0);
+      const siH  = (strengths.length || improvements.length)
+        ? GAP + GAP + 13 + Math.max(strH, impH) + GAP : 0; // hr+gap, label, bullets, gap
 
+      // AI Feedback
       const fLines = fText ? fText.split('\n').filter(Boolean) : [];
       const fH = fLines.reduce((a, l) =>
-        a + textH(doc, l.replace(/^[*•\-]\s*/, ''), W - PAD * 2, 8.5) + 2, 0);
-      const feedbackBlockH = fLines.length ? 16 + fH + 6 : 0;
+        a + textH(doc, l.replace(/^[*•\-]\s*/, ''), W - PAD * 2, 8.5) + 3, 0);
+      const feedBlockH = fLines.length ? GAP + GAP + 13 + fH + GAP : 0;
 
-      const HDRH = 24;
-      const GAP  = 8;
-      const cardH = HDRH + GAP
-        + 11 + qH + GAP
-        + 11 + aH + GAP
+      const HDRH   = 24;
+      const cardH  = HDRH + GAP
+        + 13 + qH + GAP    // QUESTION label + text
+        + GAP              // hr
+        + 13 + aH + GAP    // YOUR ANSWER label + text
         + siH
-        + feedbackBlockH
-        + PAD;
+        + feedBlockH
+        + PAD;             // bottom padding
 
-      /* Page break */
-      if (curY + cardH > PH - 50) { doc.addPage(); doc.rect(0,0,PW,PH).fill(C.pageBg); curY = 44; }
+      /* ── Page break before card ── */
+      if (curY + Math.min(cardH, 200) > PH - 50) {
+        doc.addPage();
+        doc.rect(0, 0, PW, PH).fill('#FFFFFF');
+        curY = 44;
+      }
 
-      /* Card outline */
+      /* ── Draw card ── */
       outlineRect(doc, ML, curY, W, cardH, 8, C.cardBg, C.cardBorder);
 
-      /* Header strip */
-      doc.save()
-        .roundedRect(ML, curY, W, HDRH, 8).clip()
-        .rect(ML, curY + 8, W, HDRH - 8).fill('#F1F5F9')
-        .roundedRect(ML, curY, W, HDRH, 8).fill('#F1F5F9')
-        .restore();
+      // Header strip
+      fillRect(doc, ML, curY, W, HDRH, 8, '#F1F5F9');
+      // Fix: cover the bottom-rounded corners of header strip
+      doc.save().rect(ML, curY + HDRH - 8, W, 8).fill('#F1F5F9').restore();
 
-      /* Accent left border */
-      doc.save().rect(ML, curY, 3, cardH).fill(C.accentBar).restore();
+      // Accent left border
+      fillRect(doc, ML, curY, 3, cardH, 0, C.accentBar);
 
-      /* Q number */
-      doc.fillColor(C.violet).fontSize(8.5).font('Helvetica-Bold')
+      // Q number
+      doc.fillColor(C.accentBar).fontSize(8.5).font('Helvetica-Bold')
         .text(`Q${i + 1}`, ML + PAD + 3, curY + 8, { lineBreak: false });
 
-      /* Score badge */
+      // Score badge
       if (pct !== null) {
-        const badgeW = 52;
-        fillRect(doc, ML + W - badgeW - PAD, curY + 5, badgeW, 14, 4,
+        const bw = 52;
+        fillRect(doc, ML + W - bw - PAD, curY + 5, bw, 14, 4,
           pct >= 85 ? C.greenBg : pct >= 60 ? C.amberBg : '#FEF2F2');
         doc.fillColor(qCol).fontSize(8).font('Helvetica-Bold')
-          .text(`${pct}/100`, ML + W - badgeW - PAD, curY + 7,
-            { width: badgeW, align: 'center', lineBreak: false });
+          .text(`${pct}/100`, ML + W - bw - PAD, curY + 7,
+            { width: bw, align: 'center', lineBreak: false });
       }
 
       let cy = curY + HDRH + GAP;
@@ -372,82 +344,74 @@ router.get('/interview/:id', authMiddleware, async (req, res) => {
       /* Question */
       doc.fillColor(C.cyan).fontSize(7.5).font('Helvetica-Bold')
         .text('QUESTION', ML + PAD + 3, cy, { lineBreak: false });
-      cy += 11;
+      cy += 13;
       doc.fillColor(C.headingText).fontSize(9).font('Helvetica')
         .text(qText, ML + PAD + 3, cy, { width: W - PAD * 2 });
       cy += qH + GAP;
 
-      hr(doc, ML + PAD, cy, W - PAD * 2, '#E2E8F0');
+      hr(doc, ML + PAD, cy, W - PAD * 2);
       cy += GAP;
 
-      /* Your answer */
+      /* Your Answer */
       doc.fillColor(C.mutedText).fontSize(7.5).font('Helvetica-Bold')
         .text('YOUR ANSWER', ML + PAD + 3, cy, { lineBreak: false });
-      cy += 11;
+      cy += 13;
       doc.fillColor(C.bodyText).fontSize(9).font('Helvetica')
         .text(aText, ML + PAD + 3, cy, { width: W - PAD * 2 });
       cy += aH + GAP;
 
-      /* Strengths / Improvements */
+      /* Strengths / Improvements — two columns, same starting Y */
       if (strengths.length || improvements.length) {
-        hr(doc, ML + PAD, cy, W - PAD * 2, '#E2E8F0');
+        hr(doc, ML + PAD, cy, W - PAD * 2);
         cy += GAP;
 
-        // Strengths
+        const colY = cy; // BOTH columns start here
+        let leftBottom = cy, rightBottom = cy;
+
         if (strengths.length) {
           doc.fillColor(C.green).fontSize(7.5).font('Helvetica-Bold')
-            .text('+ Strengths', ML + PAD + 3, cy, { lineBreak: false });
-          cy += 12;
+            .text('+ Strengths', ML + PAD + 3, colY, { lineBreak: false });
+          let ly = colY + 13;
           strengths.forEach(s => {
-            const lh = textH(doc, `• ${s}`, colW, 8.5);
-            doc.fillColor('#15803D').fontSize(8.5).font('Helvetica')
-              .text(`• ${s}`, ML + PAD + 3, cy, { width: colW });
-            cy += lh + 2;
+            const lh = textH(doc, `• ${s}`, halfColW, 8.5);
+            doc.fillColor(C.greenText).fontSize(8.5).font('Helvetica')
+              .text(`• ${s}`, ML + PAD + 3, ly, { width: halfColW });
+            ly += lh + 3;
           });
+          leftBottom = ly;
         }
 
-        // Improvements — positioned to right column if strengths exist
         if (improvements.length) {
-          const iy = strengths.length
-            ? curY + HDRH + GAP + 11 + qH + GAP * 2 + 11 + aH + GAP * 2 + 12
-            : cy;
-          const ix = strengths.length ? ML + PAD + 3 + colW + 12 : ML + PAD + 3;
-          const iW = strengths.length ? colW : W - PAD * 2;
-
+          const ix = ML + PAD + 3 + halfColW + 8;
           doc.fillColor(C.amber).fontSize(7.5).font('Helvetica-Bold')
-            .text('! Missing', ix, iy, { lineBreak: false });
-          let ity = iy + 12;
+            .text('! Missing', ix, colY, { lineBreak: false });
+          let ry = colY + 13;
           improvements.forEach(m => {
-            const lh = textH(doc, `• ${m}`, iW, 8.5);
-            doc.fillColor('#92400E').fontSize(8.5).font('Helvetica')
-              .text(`• ${m}`, ix, ity, { width: iW });
-            ity += lh + 2;
+            const lh = textH(doc, `• ${m}`, halfColW, 8.5);
+            doc.fillColor(C.amberText).fontSize(8.5).font('Helvetica')
+              .text(`• ${m}`, ix, ry, { width: halfColW });
+            ry += lh + 3;
           });
-
-          // advance cy past whichever column was taller
-          if (strengths.length) {
-            cy = Math.max(cy, ity) + GAP;
-          } else {
-            cy = ity + GAP;
-          }
-        } else {
-          cy += GAP;
+          rightBottom = ry;
         }
+
+        cy = Math.max(leftBottom, rightBottom) + GAP;
       }
 
       /* AI Feedback */
       if (fLines.length) {
-        hr(doc, ML + PAD, cy, W - PAD * 2, '#E2E8F0');
+        hr(doc, ML + PAD, cy, W - PAD * 2);
         cy += GAP;
         doc.fillColor(C.cyan).fontSize(7.5).font('Helvetica-Bold')
           .text('AI FEEDBACK', ML + PAD + 3, cy, { lineBreak: false });
-        cy += 12;
+        cy += 13;
         fLines.forEach(line => {
           const txt = line.replace(/^[*•\-]\s*/, '');
-          const lh  = textH(doc, txt, W - PAD * 2, 8.5);
+          if (!txt) return;
+          const lh = textH(doc, txt, W - PAD * 2, 8.5);
           doc.fillColor(C.bodyText).fontSize(8.5).font('Helvetica')
             .text(`• ${txt}`, ML + PAD + 3, cy, { width: W - PAD * 2 });
-          cy += lh + 2;
+          cy += lh + 3;
         });
       }
 
@@ -457,7 +421,7 @@ router.get('/interview/:id', authMiddleware, async (req, res) => {
     /* ══════════════════════════════════════════════════════════
        FOOTER
     ══════════════════════════════════════════════════════════ */
-    if (curY + 30 > PH - 30) { doc.addPage(); doc.rect(0,0,PW,PH).fill(C.pageBg); curY = PH - 50; }
+    if (curY + 28 > PH - 24) { doc.addPage(); doc.rect(0, 0, PW, PH).fill('#FFFFFF'); curY = PH - 50; }
     hr(doc, ML, curY + 8, W, '#CBD5E1');
     doc.fillColor(C.mutedText).fontSize(8).font('Helvetica')
       .text(

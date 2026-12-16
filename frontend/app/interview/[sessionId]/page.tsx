@@ -491,10 +491,10 @@ function InterviewRoom() {
       </header>
 
       {/* ── BODY: LEFT avatar | RIGHT Q&A ────────────────────────── */}
-      <div className="flex-1 flex flex-row overflow-hidden min-h-0">
+      <div className="flex-1 flex flex-col md:flex-row overflow-hidden min-h-0">
 
         {/* ════ LEFT — Avatar half ════════════════════════════════ */}
-        <div className="w-[42%] shrink-0 flex flex-col relative overflow-hidden border-r"
+        <div className="w-full h-48 md:w-[42%] md:h-auto shrink-0 flex flex-col relative overflow-hidden border-b md:border-b-0 md:border-r"
           style={{
             background: C.surfaceLow,
             borderColor: `${C.outline}99`,
@@ -768,12 +768,10 @@ function InterviewRoom() {
 
         {/* ════ TRANSCRIPT side panel ════════════════════════════ */}
         {showTranscript && (
-          <aside style={{
-              width: "18rem", flexShrink: 0,
-              display: "flex", flexDirection: "column",
-              borderLeft: `1px solid ${C.outline}99`,
+          <aside className="fixed inset-0 z-50 flex flex-col md:static md:inset-auto md:z-auto md:w-72 md:shrink-0 md:border-l"
+            style={{
               background: C.surfaceLow,
-              alignSelf: "stretch",
+              borderColor: `${C.outline}99`,
               overflow: "hidden",
             }}>
             <div className="flex items-center justify-between px-4 py-3 border-b"

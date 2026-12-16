@@ -33,7 +33,7 @@ type Stage        = "loading" | "streaming" | "question" | "submitting" | "feedb
 
 interface Evaluation { score: number; feedback: string; strengths: string[]; improvements: string[]; keywords: string[]; }
 interface Persona    { name: string; avatar: string; gender: string; personaId: string; avatarId?: string; imageUrl?: string; videoUrl?: string | null; }
-interface Session    { _id: string; role: string; difficulty: string; questions: string[]; answers: { questionIndex: number; score: number; answer: string }[]; questionMeta?: { type: string; skill: string }[]; status: string; currentIndex: number; totalQuestions: number; }
+interface Session    { _id: string; role: string; difficulty: string; questions: string[]; answers: { questionIndex: number; score: number; answer: string }[]; questionMeta?: { type: string; skill: string }[]; status: string; currentIndex: number; totalQuestions: number; createdAt?: string; }
 interface Summary    { overallGrade: string; strongTopics: string[]; weakTopics: string[]; advice: string; avgScore: number; }
 
 /* Design tokens from Stitch spec */
@@ -294,6 +294,8 @@ function InterviewRoom() {
         const s: Session = await sRes.json();
         const p: Persona = await pRes.json();
         if (!sRes.ok) throw new Error((s as unknown as { message: string }).message);
+        // Sync timer to actual session start time so refresh doesn't reset it
+        if (s.createdAt) startTime.current = new Date(s.createdAt).getTime();
         setSession(s);
         setPersona(p);
         personaRef.current = p;
@@ -658,7 +660,7 @@ function InterviewRoom() {
 
             {/* Question text */}
             {currentQ ? (
-              <div className="max-h-56 overflow-y-auto pr-1 scrollbar-thin">
+              <div className="max-h-[38vh] overflow-y-auto pr-1 scrollbar-thin">
                 <MarkdownQuestion content={currentQ} />
                 {streaming && <span className="inline-block w-0.5 h-[1em] bg-white/60 animate-pulse ml-0.5 align-text-bottom" />}
               </div>

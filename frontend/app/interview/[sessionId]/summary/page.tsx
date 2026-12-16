@@ -99,7 +99,7 @@ function ScoreRing({ pct, grade, loading }: { pct: number; grade: string; loadin
 }
 
 /* ── Question card ────────────────────────────────────────────────── */
-function QuestionCard({ answer, index, isCoding }: { answer: Answer; index: number; isCoding?: boolean }) {
+function QuestionCard({ answer, index }: { answer: Answer; index: number }) {
   const pct = scoreToPercent(answer.score);
   const sc  = scoreColor(answer.score);
   return (
@@ -122,20 +122,15 @@ function QuestionCard({ answer, index, isCoding }: { answer: Answer; index: numb
           <span className="text-xs font-semibold uppercase tracking-wider" style={{ color: C.accentSoft }}>
             Question
           </span>
-          <div className="max-h-64 overflow-y-auto pr-1 scrollbar-thin scrollbar-thumb-slate-700 scrollbar-track-transparent">
-            {isCoding
-              ? <MarkdownQuestion content={answer.question} />
-              : <p className="text-sm font-bold text-white leading-relaxed">{answer.question}</p>
-            }
-          </div>
+          <MarkdownQuestion content={answer.question} />
         </div>
 
         {/* Answer */}
         <div className="flex flex-col gap-1">
           <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">Your Answer</span>
-          <p className="text-sm text-slate-300 leading-relaxed">
-            {answer.answer || <span className="italic text-slate-600">No answer provided</span>}
-          </p>
+          {answer.answer
+            ? <MarkdownQuestion content={answer.answer} />
+            : <span className="italic text-slate-600 text-sm">No answer provided</span>}
         </div>
 
         {/* Strengths + Missing */}
@@ -413,7 +408,6 @@ function SummaryContent() {
                 key={answer.questionIndex}
                 answer={answer}
                 index={answer.questionIndex}
-                isCoding={session.questionMeta?.[answer.questionIndex]?.type === "coding"}
               />
             ))}
 

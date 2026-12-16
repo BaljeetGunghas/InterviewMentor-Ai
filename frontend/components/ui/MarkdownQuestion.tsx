@@ -22,7 +22,7 @@ const components: Components = {
     const isBlock = className?.startsWith("language-") ||
                     String(children).includes("\n");
     return isBlock ? (
-      <code className="block w-full text-xs font-mono text-emerald-300 leading-relaxed">
+      <code className="block w-full text-xs font-mono text-emerald-300 leading-relaxed whitespace-pre-wrap break-all">
         {children}
       </code>
     ) : (
@@ -32,7 +32,7 @@ const components: Components = {
     );
   },
   pre: ({ children }) => (
-    <pre className="my-2 p-3 rounded-xl bg-slate-900 border border-slate-700 overflow-x-auto text-xs font-mono">
+    <pre className="my-2 p-3 rounded-xl bg-slate-900 border border-slate-700 overflow-x-auto whitespace-pre-wrap break-all text-xs font-mono">
       {children}
     </pre>
   ),

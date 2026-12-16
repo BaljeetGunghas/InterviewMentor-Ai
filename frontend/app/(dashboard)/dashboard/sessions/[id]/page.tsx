@@ -70,19 +70,14 @@ function QuestionCard({ answer, num, isCoding }: { answer: Answer; num: number; 
         {/* Question */}
         <div>
           <div className="text-xs font-semibold text-[#06B6D4] mb-1">Question</div>
-          <div className="max-h-64 overflow-y-auto pr-1 scrollbar-thin scrollbar-thumb-slate-700 scrollbar-track-transparent">
-            {isCoding
-              ? <MarkdownQuestion content={answer.question} />
-              : <p className="text-sm font-semibold text-slate-100 leading-relaxed">{answer.question}</p>
-            }
-          </div>
+          <MarkdownQuestion content={answer.question} />
         </div>
         {/* Answer */}
         <div>
           <div className="text-xs font-semibold text-slate-500 mb-1">Your Answer</div>
-          <p className="text-sm text-slate-300 leading-relaxed">
-            {answer.answer || <span className="italic text-slate-600">No answer provided</span>}
-          </p>
+          {answer.answer
+            ? <MarkdownQuestion content={answer.answer} />
+            : <span className="italic text-slate-600 text-sm">No answer provided</span>}
         </div>
         {/* Strengths + Missing */}
         {(answer.strengths?.length > 0 || answer.improvements?.length > 0) && (

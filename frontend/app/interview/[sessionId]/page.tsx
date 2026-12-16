@@ -14,6 +14,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { useFeatureFlags }   from "@/hooks/useFeatureFlags";
 import { useTTS }             from "@/hooks/useTTS";
 import { useSpeechToText }    from "@/hooks/useSpeechToText";
+import { useAnam }            from "@/hooks/useAnam";
 import { MarkdownQuestion }   from "@/components/ui/MarkdownQuestion";
 
 const MonacoEditor = dynamic(() => import("@monaco-editor/react"), {
@@ -130,7 +131,14 @@ function InterviewRoom() {
   const { sessionId } = useParams<{ sessionId: string }>();
   const router = useRouter();
   useFeatureFlags();
-  const { speak, stop: stopTTS, speaking } = useTTS();
+  const { speak: ttsspeak, stop: stopTTS, speaking } = useTTS();
+  const { initialize: anamInit, talk: anamTalk, stop: anamStop, ready: anamReady } = useAnam();
+
+  /** Speak via Anam lip-sync first; fall back to TTS */
+  const speak = useCallback(async (text: string, personaId?: string) => {
+    const spoke = await anamTalk(text);
+    if (!spoke) await ttsspeak(text, personaId);
+  }, [anamTalk, ttsspeak]);
 
   const [stage,     setStage]    = useState<Stage>("loading");
   const [session,   setSession]  = useState<Session | null>(null);
@@ -276,6 +284,8 @@ function InterviewRoom() {
         setSession(s);
         setPersona(p);
         personaRef.current = p;
+        // Initialize Anam lip-sync (non-blocking — falls back to TTS if unavailable)
+        anamInit(p.personaId, "anam-video-stream").catch(() => {});
         const idx = s.currentIndex ?? 0;
         setQIndex(idx);
 
@@ -393,7 +403,7 @@ function InterviewRoom() {
   /* End */
   const endSession = useCallback(async () => {
     if (!session) return;
-    stopTTS(); setStage("ending"); setWorkspace("hidden");
+    stopTTS(); anamStop(); setStage("ending"); setWorkspace("hidden");
     if (timerRef.current) { clearInterval(timerRef.current); timerRef.current = null; }
     try {
       const res  = await api(`/api/interview/${sessionId}/end`, {
@@ -505,7 +515,13 @@ function InterviewRoom() {
 
           {/* Avatar media */}
           <div className="absolute inset-0">
-            {persona?.videoUrl ? (
+            {/* Anam live lip-sync stream — always in DOM so SDK can attach */}
+            <video id="anam-video-stream" autoPlay playsInline
+              className="w-full h-full object-cover"
+              style={{ objectPosition: "center 10%", display: anamReady ? "block" : "none" }} />
+
+            {/* Idle video / image fallback shown until Anam is ready */}
+            {!anamReady && (persona?.videoUrl ? (
               <video key={persona.videoUrl} src={persona.videoUrl} autoPlay loop muted playsInline
                 className="w-full h-full object-cover" style={{ objectPosition: "center 10%" }} />
             ) : persona?.imageUrl || persona?.avatar ? (
@@ -515,7 +531,7 @@ function InterviewRoom() {
               <div className="absolute inset-0 flex items-center justify-center">
                 <span className="text-8xl font-black" style={{ color: C.primary }}>{persona?.name?.[0] ?? "?"}</span>
               </div>
-            )}
+            ))}
             {/* edge gradients */}
             <div className="absolute inset-x-0 top-0 h-20 pointer-events-none"
               style={{ background: `linear-gradient(to bottom, ${C.surfaceLow}cc, transparent)` }} />

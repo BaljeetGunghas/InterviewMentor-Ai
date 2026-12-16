@@ -170,9 +170,10 @@ function InterviewRoom() {
   const [openTranscriptIndex, setOpenTranscriptIndex] = useState<number | null>(null);
   const transcriptEndRef = useRef<HTMLDivElement>(null);
 
-  const startTime  = useRef(Date.now());
-  const timerRef   = useRef<ReturnType<typeof setInterval> | null>(null);
-  const personaRef = useRef<Persona | null>(null);
+  const startTime        = useRef(Date.now());
+  const timerRef         = useRef<ReturnType<typeof setInterval> | null>(null);
+  const personaRef       = useRef<Persona | null>(null);
+  const anamInitialized  = useRef(false);
   useEffect(() => { personaRef.current = persona; }, [persona]);
 
   const { listening, toggle: toggleMic, supported: micSupported } = useSpeechToText({
@@ -187,6 +188,18 @@ function InterviewRoom() {
   }, []);
   const fmt = (s: number) =>
     `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
+
+  /* Initialize Anam AFTER the interview room renders (video element is in the DOM) */
+  useEffect(() => {
+    if (
+      anamInitialized.current ||
+      !persona?.personaId ||
+      stage === "loading" ||
+      stage === "summary"
+    ) return;
+    anamInitialized.current = true;
+    anamInit(persona.personaId, "anam-video-stream").catch(() => {});
+  }, [persona?.personaId, stage, anamInit]);
 
   /* Sync Anam state */
   useEffect(() => {
@@ -284,8 +297,6 @@ function InterviewRoom() {
         setSession(s);
         setPersona(p);
         personaRef.current = p;
-        // Initialize Anam lip-sync (non-blocking — falls back to TTS if unavailable)
-        anamInit(p.personaId, "anam-video-stream").catch(() => {});
         const idx = s.currentIndex ?? 0;
         setQIndex(idx);
 

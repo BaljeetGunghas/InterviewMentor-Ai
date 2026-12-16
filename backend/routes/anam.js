@@ -76,6 +76,40 @@ router.get('/default', async (req, res) => {
   }
 });
 
+/* ── GET /api/anam/random — pick a random active persona ────────────── */
+router.get('/random', async (req, res) => {
+  try {
+    const personas = await AnamPersona.find({ isActive: true });
+    if (!personas.length) return res.status(404).json({ message: 'No persona configured' });
+
+    const persona = personas[Math.floor(Math.random() * personas.length)];
+    const result  = persona.toObject();
+
+    if (process.env.ENABLE_ANAM === 'true' && persona.avatarId) {
+      const start = Date.now();
+      try {
+        const { body } = await fetchFromAnam(`/v1/avatars/${persona.avatarId}`);
+        result.imageUrl = body.imageUrl || persona.avatar || '';
+        result.videoUrl = body.idleVideoUrl || body.videoUrl || null;
+        await logApi({ service: 'anam', action: 'getAvatarMedia',
+          endpoint: `/v1/avatars/${persona.avatarId}`, method: 'GET',
+          duration: Date.now() - start, success: true });
+      } catch (e) {
+        result.videoUrl = null;
+        await logApi({ service: 'anam', action: 'getAvatarMedia',
+          endpoint: `/v1/avatars/${persona.avatarId}`, method: 'GET',
+          duration: Date.now() - start, success: false, error: e.message });
+      }
+    } else {
+      result.videoUrl = null;
+    }
+
+    res.json(result);
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
+});
+
 /* ── POST /api/anam/session — create Anam session token ─────────────── */
 router.post('/session', authMiddleware, async (req, res) => {
   try {

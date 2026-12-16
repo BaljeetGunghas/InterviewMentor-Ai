@@ -26,9 +26,17 @@ export function useAnam() {
         headers: { "Content-Type": "application/json", Authorization: `Bearer ${token()}` },
         body:    JSON.stringify({ personaId }),
       });
-      if (!res.ok) return;
-      const { sessionToken } = await res.json();
-      if (!sessionToken) return;
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        console.warn("[Anam] Session token failed:", res.status, err.message || err);
+        return;
+      }
+      const data = await res.json();
+      const { sessionToken } = data;
+      if (!sessionToken) {
+        console.warn("[Anam] No sessionToken in response:", data);
+        return;
+      }
 
       // Dynamically import to avoid SSR issues
       const { createClient } = await import("@anam-ai/js-sdk");

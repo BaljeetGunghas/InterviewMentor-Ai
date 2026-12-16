@@ -289,7 +289,7 @@ function InterviewRoom() {
       try {
         const [sRes, pRes] = await Promise.all([
           api(`/api/interview/${sessionId}`),
-          api("/api/anam/default"),
+          api("/api/anam/random"),
         ]);
         const s: Session = await sRes.json();
         const p: Persona = await pRes.json();

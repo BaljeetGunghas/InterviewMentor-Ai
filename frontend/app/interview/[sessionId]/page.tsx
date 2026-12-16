@@ -58,13 +58,13 @@ const C = {
   outline:      "#283044",
 };
 
-const ANAM_STATES: Record<AnamState, { text: string; wave: boolean; bg: string; fg: string }> = {
-  speaking:   { text: "Alex is speaking",    wave: true,  bg: C.accentCont,   fg: C.onAccentCont },
-  listening:  { text: "Alex is listening",   wave: true,  bg: C.successCont,  fg: C.onSuccessCont },
-  thinking:   { text: "Alex is thinking…",   wave: false, bg: C.primaryCont,  fg: C.onPrimaryCont },
-  processing: { text: "Processing answer…",  wave: false, bg: C.primaryCont,  fg: C.onPrimaryCont },
-  evaluating: { text: "Evaluating response…",wave: false, bg: C.warnCont,     fg: C.onWarnCont },
-  next:       { text: "Asking next question",wave: true,  bg: C.accentCont,   fg: C.onAccentCont },
+const ANAM_STATES: Record<AnamState, { label: string; wave: boolean; bg: string; fg: string; withName?: boolean }> = {
+  speaking:   { label: "is speaking",        wave: true,  bg: C.accentCont,   fg: C.onAccentCont,  withName: true },
+  listening:  { label: "is listening",       wave: true,  bg: C.successCont,  fg: C.onSuccessCont, withName: true },
+  thinking:   { label: "is thinking…",       wave: false, bg: C.primaryCont,  fg: C.onPrimaryCont, withName: true },
+  processing: { label: "Processing answer…", wave: false, bg: C.primaryCont,  fg: C.onPrimaryCont },
+  evaluating: { label: "Evaluating…",        wave: false, bg: C.warnCont,     fg: C.onWarnCont },
+  next:       { label: "Asking next…",       wave: true,  bg: C.accentCont,   fg: C.onAccentCont },
 };
 
 const GRADE_COLOR: Record<string, string> = {
@@ -566,7 +566,7 @@ function InterviewRoom() {
                 boxShadow: anamState === "speaking" ? `0 0 16px ${C.accent}66` : "none",
               }}>
               {stateCfg.wave ? <Waveform color={stateCfg.fg} /> : <div className="w-1.5 h-1.5 rounded-full animate-pulse" style={{ background: stateCfg.fg }} />}
-              <span>{stateCfg.text}</span>
+              <span>{stateCfg.withName ? `${persona?.name ?? "AI"} ${stateCfg.label}` : stateCfg.label}</span>
             </div>
           </div>
 

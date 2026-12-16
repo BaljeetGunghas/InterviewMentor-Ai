@@ -494,7 +494,7 @@ function InterviewRoom() {
       <div className="flex-1 flex flex-col md:flex-row overflow-hidden min-h-0">
 
         {/* ════ LEFT — Avatar half ════════════════════════════════ */}
-        <div className="w-full h-48 md:w-[42%] md:h-auto shrink-0 flex flex-col relative overflow-hidden border-b md:border-b-0 md:border-r"
+        <div className="w-full h-64 md:w-[42%] md:h-auto shrink-0 flex flex-col relative overflow-hidden border-b md:border-b-0 md:border-r"
           style={{
             background: C.surfaceLow,
             borderColor: `${C.outline}99`,
@@ -544,7 +544,8 @@ function InterviewRoom() {
           </div>
 
           {/* Bottom: mic controls */}
-          <div className="relative z-10 mt-auto p-4 flex items-center justify-center gap-3">
+          <div className="relative z-10 mt-auto p-3 md:p-4 flex items-center justify-center gap-3"
+            style={{ background: `linear-gradient(to top, ${C.surfaceLow} 60%, transparent)` }}>
             {micSupported && (
               <button onClick={toggleMic} disabled={busy} aria-label="Toggle microphone"
                 className="w-12 h-12 rounded-full flex items-center justify-center border transition-all active:scale-95 disabled:opacity-40"
